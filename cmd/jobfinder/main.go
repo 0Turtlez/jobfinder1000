@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"html/template"
 	"jobfinder1000/internal/analyzer"
 	"jobfinder1000/internal/browser"
 	"jobfinder1000/internal/database"
@@ -13,8 +12,6 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"os/exec"
-	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -23,17 +20,44 @@ import (
 )
 
 type ScanStatus struct {
-	Running      bool   `json:"running"`
-	Current      int    `json:"current"`
-	Total        int    `json:"total"`
-	Site         string `json:"site"`
-	LinksChecked int    `json:"links_checked"`
-	PossibleJobs int    `json:"possible_jobs"`
-	SavedJobs    int    `json:"saved_jobs"`
-	FailedSites  int    `json:"failed_sites"`
-	LastError    string `json:"last_error"`
-	StartedAt    string `json:"started_at"`
-	FinishedAt   string `json:"finished_at"`
+	Running             bool   `json:"running"`
+	Current             int    `json:"current"`
+	Total               int    `json:"total"`
+	Site                string `json:"site"`
+	LinksChecked        int    `json:"links_checked"`
+	PossibleJobs        int    `json:"possible_jobs"`
+	SavedJobs           int    `json:"saved_jobs"`
+	FailedSites         int    `json:"failed_sites"`
+	LastError           string `json:"last_error"`
+	StartedAt           string `json:"started_at"`
+	FinishedAt          string `json:"finished_at"`
+	WaitingForSignature bool   `json:"waiting_for_signature"`
+}
+
+type SignatureReview struct {
+	ID        int    `json:"id"`
+	Pending   bool   `json:"pending"`
+	Text      string `json:"text"`
+	URL       string `json:"url"`
+	Signature string `json:"signature"`
+	BaseScore int    `json:"base_score"`
+	Site      string `json:"site"`
+}
+
+type SignatureDecisionRequest struct {
+	ID       int    `json:"id"`
+	Decision string `json:"decision"`
+}
+
+type signatureReviewStore struct {
+	mu       sync.Mutex
+	nextID   int
+	current  SignatureReview
+	response chan filter.SignatureDecision
+}
+
+var signatureReviews = signatureReviewStore{
+	response: make(chan filter.SignatureDecision),
 }
 
 type statusStore struct {
@@ -57,31 +81,17 @@ var scans statusStore
 
 func main() {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", handleHome)
+
+	// Only API routes remain
 	mux.HandleFunc("/api/status", handleStatus)
 	mux.HandleFunc("/api/scan", handleScan)
+	mux.HandleFunc("/api/signature", handleSignatureReview)
+	mux.HandleFunc("/api/signature/decision", handleSignatureDecision)
 
 	addr := "127.0.0.1:8787"
-	uiURL := "http://" + addr
-	fmt.Printf("JobFinder UI: %s\n", uiURL)
-	go func() {
-		time.Sleep(350 * time.Millisecond)
-		if runtime.GOOS == "darwin" {
-			_ = exec.Command("open", uiURL).Start()
-		}
-	}()
-	log.Fatal(http.ListenAndServe(addr, mux))
-}
+	fmt.Printf("JobFinder API running on: http://%s\n", addr)
 
-func handleHome(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
-		http.NotFound(w, r)
-		return
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := template.Must(template.New("home").Parse(homeHTML)).Execute(w, nil); err != nil {
-		log.Printf("render UI: %v", err)
-	}
+	log.Fatal(http.ListenAndServe(addr, mux))
 }
 
 func handleStatus(w http.ResponseWriter, r *http.Request) {
@@ -168,6 +178,123 @@ func runScan(targets []string) {
 	}
 }
 
+func requestSignatureReview(
+	link models.Link,
+	baseScore int,
+	site string,
+) filter.SignatureDecision {
+	signatureReviews.mu.Lock()
+	signatureReviews.nextID++
+
+	id := signatureReviews.nextID
+
+	signatureReviews.current = SignatureReview{
+		ID:        id,
+		Pending:   true,
+		Text:      link.Text,
+		URL:       link.Href,
+		Signature: link.Signature,
+		BaseScore: baseScore,
+		Site:      displaySite(site),
+	}
+
+	signatureReviews.mu.Unlock()
+
+	scans.update(func(s *ScanStatus) {
+		s.WaitingForSignature = true
+	})
+
+	decision := <-signatureReviews.response
+
+	signatureReviews.mu.Lock()
+	signatureReviews.current.Pending = false
+	signatureReviews.mu.Unlock()
+
+	scans.update(func(s *ScanStatus) {
+		s.WaitingForSignature = false
+	})
+
+	return decision
+}
+
+func handleSignatureReview(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	review := getSignatureReview()
+
+	if err := json.NewEncoder(w).Encode(review); err != nil {
+		log.Printf("encode signature review: %v", err)
+	}
+}
+
+func handleSignatureDecision(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST required", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var req SignatureDecisionRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+
+	signatureReviews.mu.Lock()
+
+	current := signatureReviews.current
+
+	if !current.Pending {
+		signatureReviews.mu.Unlock()
+		http.Error(w, "no signature waiting for review", http.StatusConflict)
+		return
+	}
+
+	if req.ID != current.ID {
+		signatureReviews.mu.Unlock()
+		http.Error(w, "signature review is no longer current", http.StatusConflict)
+		return
+	}
+
+	var decision filter.SignatureDecision
+
+	switch req.Decision {
+	case "job":
+		decision = filter.SignatureJob
+
+	case "not_job":
+		decision = filter.SignatureNotJob
+
+	case "skip":
+		decision = filter.SignatureSkip
+
+	default:
+		signatureReviews.mu.Unlock()
+		http.Error(w, "invalid decision", http.StatusBadRequest)
+		return
+	}
+
+	signatureReviews.mu.Unlock()
+
+	select {
+	case signatureReviews.response <- decision:
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]bool{
+			"accepted": true,
+		})
+
+	default:
+		http.Error(w, "review is no longer waiting", http.StatusConflict)
+	}
+}
+
+func getSignatureReview() SignatureReview {
+	signatureReviews.mu.Lock()
+	defer signatureReviews.mu.Unlock()
+
+	return signatureReviews.current
+}
+
 func scanSite(db *sql.DB, page playwright.Page, targetURL string, progress func(int, int, int)) (int, int, int, error) {
 	totalScore := 0
 	approvedCount := 0
@@ -186,7 +313,13 @@ func scanSite(db *sql.DB, page playwright.Page, targetURL string, progress func(
 	}
 
 	links := filter.FilterLinks(elements)
-	scoredLinks := filter.ProcessAndTrainLinks(links, targetURL)
+	scoredLinks := filter.ProcessAndTrainLinks(
+		links,
+		targetURL,
+		func(link models.Link, baseScore int) filter.SignatureDecision {
+			return requestSignatureReview(link, baseScore, targetURL)
+		},
+	)
 
 	for link, score := range scoredLinks {
 		totalScore += score
@@ -238,50 +371,3 @@ func displaySite(raw string) string {
 	}
 	return host
 }
-
-const homeHTML = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JobFinder</title>
-<style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#151515;background:#f6f6f4}
-*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:56px auto;padding:0 20px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}h1{margin:0;font-size:28px}.sub{color:#666;margin-top:5px}.scan{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:700;background:#171717;color:#fff;cursor:pointer}.scan:disabled{opacity:.45;cursor:not-allowed}.card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:24px}.line{display:flex;justify-content:space-between;gap:18px;align-items:baseline}.label{font-size:14px;color:#727272}.big{font-size:28px;font-weight:750;margin:7px 0 3px}.site{font-size:20px;font-weight:650;word-break:break-word}.bar{height:9px;background:#ececea;border-radius:999px;overflow:hidden;margin:20px 0}.fill{height:100%;width:0;background:#202020;transition:width .25s ease}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.stat{border-top:1px solid #e7e7e4;padding-top:14px}.num{font-size:24px;font-weight:700}.error{margin-top:18px;padding:12px 14px;border-radius:9px;background:#fff2f0;color:#912018;display:none}.done{color:#27632a;font-weight:650;margin-top:18px;display:none}@media(max-width:540px){.top{align-items:flex-start;flex-direction:column}.scan{width:100%}.stats{grid-template-columns:1fr}.line{align-items:flex-start;flex-direction:column;gap:4px}}
-</style>
-</head>
-<body><main class="wrap">
-<div class="top"><div><h1>JobFinder</h1><div class="sub">Scan the sites in sites.csv and save detected jobs.</div></div><button id="scan" class="scan" type="button">Scan All Sites</button></div>
-<section class="card" aria-live="polite">
-<div class="line"><div><div class="label">Progress</div><div id="progress" class="big">Ready to scan</div></div><div id="count" class="label">0 / 0</div></div>
-<div class="bar"><div id="fill" class="fill"></div></div>
-<div class="label">Current site</div><div id="site" class="site">—</div>
-<div class="stats">
-<div class="stat"><div id="links" class="num">0</div><div class="label">links checked</div></div>
-<div class="stat"><div id="possible" class="num">0</div><div class="label">possible jobs</div></div>
-<div class="stat"><div id="saved" class="num">0</div><div class="label">saved</div></div>
-</div>
-<div id="error" class="error"></div><div id="done" class="done">Scan complete.</div>
-</section>
-</main>
-<script>
-const $=id=>document.getElementById(id); let timer=null;
-async function refresh(){
-  try{
-    const r=await fetch('/api/status',{cache:'no-store'}); const s=await r.json();
-    $('scan').disabled=s.running; $('scan').textContent=s.running?'Scanning…':'Scan All Sites';
-    $('count').textContent=s.current+' / '+s.total;
-    $('site').textContent=s.site||'—'; $('links').textContent=s.links_checked||0; $('possible').textContent=s.possible_jobs||0; $('saved').textContent=s.saved_jobs||0;
-    const pct=s.total?Math.round((Math.max(0,s.current-(s.running?1:0))/s.total)*100):0; $('fill').style.width=Math.min(100,pct)+'%';
-    $('progress').textContent=s.running?('Scanning '+s.current+' / '+s.total):(s.finished_at?'Finished':'Ready to scan');
-    $('error').style.display=s.last_error?'block':'none'; $('error').textContent=s.last_error||'';
-    $('done').style.display=(!s.running&&s.finished_at)?'block':'none';
-    if(!s.running&&timer){clearInterval(timer);timer=null;}
-  }catch(e){$('error').style.display='block';$('error').textContent='Could not read scan status: '+e.message;}
-}
-$('scan').addEventListener('click',async()=>{
-  $('done').style.display='none'; $('error').style.display='none'; $('scan').disabled=true;
-  try{const r=await fetch('/api/scan',{method:'POST'});if(!r.ok)throw new Error(await r.text());await refresh();if(!timer)timer=setInterval(refresh,750);}catch(e){$('error').style.display='block';$('error').textContent=e.message;$('scan').disabled=false;}
-});
-refresh();
-</script></body></html>`

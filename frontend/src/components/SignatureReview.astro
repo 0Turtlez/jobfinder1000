@@ -1,0 +1,63 @@
+<section id="signatureCard" class="panel" hidden>
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Crawler needs your help</p>
+      <h2>Is this a job link?</h2>
+    </div>
+
+    <div id="reviewScore" class="score">
+      0
+    </div>
+  </div>
+
+  <div class="field">
+    <small>Site</small>
+    <strong id="reviewSite">—</strong>
+  </div>
+
+  <div class="field">
+    <small>Link text</small>
+    <strong id="reviewText">—</strong>
+  </div>
+
+  <div class="field">
+    <small>URL</small>
+
+    <a
+      id="reviewURL"
+      href="#"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      —
+    </a>
+  </div>
+
+  <details>
+    <summary>Show signature</summary>
+    <pre id="reviewSignature"></pre>
+  </details>
+
+  <div class="review-actions">
+    <button
+      id="rejectSignature"
+      type="button"
+    >
+      Not Job
+    </button>
+
+    <button
+      id="skipSignature"
+      type="button"
+    >
+      Skip
+    </button>
+
+    <button
+      id="approveSignature"
+      type="button"
+    >
+      Job
+    </button>
+  </div>
+</section>

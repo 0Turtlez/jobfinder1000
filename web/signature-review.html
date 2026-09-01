@@ -1,0 +1,71 @@
+<section id="signatureCard" class="card signature-card" style="display:none">
+	<div class="review-header">
+		<div>
+			<div class="label">Crawler needs your help</div>
+			<div class="review-title">Is this a job link?</div>
+		</div>
+
+		<div id="reviewScore" class="score-badge">0</div>
+	</div>
+
+	<div class="review-field">
+		<div class="label">Site</div>
+		<div id="reviewSite" class="review-value">—</div>
+	</div>
+
+	<div class="review-field">
+		<div class="label">Link text</div>
+		<div id="reviewText" class="review-job-title">—</div>
+	</div>
+
+	<div class="review-field">
+		<div class="label">URL</div>
+
+		<a
+			id="reviewURL"
+			class="review-url"
+			href="#"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			—
+		</a>
+	</div>
+
+	<details class="signature-details">
+		<summary>Show signature</summary>
+		<pre id="reviewSignature"></pre>
+	</details>
+
+	<div class="review-actions">
+		<button
+			id="rejectSignature"
+			type="button"
+			class="review-button secondary"
+		>
+			Not Job
+		</button>
+
+		<button
+			id="skipSignature"
+			type="button"
+			class="review-button secondary"
+		>
+			Skip
+		</button>
+
+		<button
+			id="approveSignature"
+			type="button"
+			class="review-button primary"
+		>
+			Job
+		</button>
+	</div>
+
+	<div class="review-help">
+		<strong>Job</strong> remembers this signature as good.
+		<strong>Not Job</strong> remembers it as bad.
+		<strong>Skip</strong> makes no permanent decision.
+	</div>
+</section>

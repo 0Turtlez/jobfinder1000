@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ScanPanel from '../components/ScanPanel.astro';
+import SignatureReview from '../components/SignatureReview.astro';
+
+import '../styles/global.css';
+---
+
+<Layout title="JobFinder">
+  <main class="app">
+    <header>
+      <h1>JobFinder</h1>
+      <p>Scan career sites and review discovered jobs.</p>
+    </header>
+
+    <ScanPanel />
+    <SignatureReview />
+  </main>
+
+  <script>
+    import '../scripts/scanner.ts';
+  </script>
+</Layout>

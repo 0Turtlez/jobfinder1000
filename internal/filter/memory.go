@@ -14,6 +14,16 @@ import (
 
 const memoryFile = "signature_weights.json"
 
+type SignatureDecision string
+
+const (
+	SignatureJob    SignatureDecision = "job"
+	SignatureNotJob SignatureDecision = "not_job"
+	SignatureSkip   SignatureDecision = "skip"
+)
+
+type SignatureReviewer func(link models.Link, baseScore int) SignatureDecision
+
 func loadMemory() map[string]int {
 	memory := make(map[string]int)
 	data, err := os.ReadFile(memoryFile)
@@ -83,14 +93,14 @@ func resolveAbsoluteURL(baseURLstr string, hrefStr string) string {
 	return base.ResolveReference(href).String()
 }
 
-func ProcessAndTrainLinks(links []models.Link, baseURL string) map[models.Link]int {
+func ProcessAndTrainLinks(links []models.Link, baseURL string, reviewer SignatureReviewer) map[models.Link]int {
 	scoredLinks := make(map[models.Link]int, len(links))
 	memory := loadMemory()
-	reader := bufio.NewReader(os.Stdin)
 	seenURLs := make(map[string]struct{}, len(links))
 
 	for _, link := range links {
 		fullURL := resolveAbsoluteURL(baseURL, link.Href)
+
 		if parsed, err := url.Parse(fullURL); err == nil {
 			parsed.Fragment = ""
 			fullURL = parsed.String()
@@ -99,53 +109,56 @@ func ProcessAndTrainLinks(links []models.Link, baseURL string) map[models.Link]i
 		if _, seen := seenURLs[fullURL]; seen {
 			continue
 		}
+
 		seenURLs[fullURL] = struct{}{}
 		link.Href = fullURL
 
 		score := CalculateLinkConfidence(link, memory)
 
-		_, exist := memory[link.Signature]
-		if exist {
+		if _, exists := memory[link.Signature]; exists {
 			scoredLinks[link] = score
 			continue
 		}
 
-		// skipping obviously weak links scored from CalculateLinkConfidence
+		// Don't bother the user with links that are obviously garbage.
 		if score <= -100 {
 			scoredLinks[link] = score
 			continue
 		}
 
-		fmt.Printf("\n[New Signature Detected]\n")
-		fmt.Printf("Text: %q\n", link.Text)
-		fmt.Printf("Href: %q\n", link.Href)
-		fmt.Printf("Click URL:  \x1b]8;;%s\x1b\\%s\x1b]8;;\x1b\\\n", fullURL, fullURL)
-		fmt.Printf("Base Score: %d\n", score)
-		fmt.Printf("Is this a valid job link? [y/n]: ")
-
-		input, readErr := reader.ReadString('\n')
-		if readErr != nil && strings.TrimSpace(input) == "" {
-			fmt.Printf("[!] No interactive input available; keeping base score and not learning this signature.\n")
+		// If no reviewer exists, just use the heuristic score.
+		if reviewer == nil {
 			scoredLinks[link] = score
 			continue
 		}
-		input = strings.TrimSpace(strings.ToLower(input))
 
-		if input == "y" || input == "yes" {
+		decision := reviewer(link, score)
+
+		switch decision {
+		case SignatureJob:
 			memory[link.Signature] = 50
 			score += 50
-			fmt.Println("[+] Approved and memorized.")
-		} else {
+
+			if err := saveMemory(memory); err != nil {
+				fmt.Printf("warning: %v\n", err)
+			}
+
+		case SignatureNotJob:
 			memory[link.Signature] = -50
 			score -= 50
-			fmt.Println("[-] Rejected and memorized.")
+
+			if err := saveMemory(memory); err != nil {
+				fmt.Printf("warning: %v\n", err)
+			}
+
+		case SignatureSkip:
+			// Don't learn anything.
+			// Keep the original heuristic score.
 		}
 
-		if err := saveMemory(memory); err != nil {
-			fmt.Printf("warning: %v\n", err)
-		}
 		scoredLinks[link] = score
 	}
+
 	return scoredLinks
 }
 
