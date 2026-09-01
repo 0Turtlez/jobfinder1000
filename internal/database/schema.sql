@@ -49,3 +49,11 @@ CREATE TABLE IF NOT EXISTS next_data (
     bill_rate_range TEXT,
     FOREIGN KEY(job_id) REFERENCES jobs(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    url TEXT UNIQUE,
+    text TEXT,
+    signature TEXT,
+    score INTEGER
+);

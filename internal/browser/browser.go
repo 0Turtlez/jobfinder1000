@@ -10,7 +10,7 @@ import (
 func SetUpEngine() (*playwright.Playwright, playwright.Browser, playwright.Page, error) {
 	pw, err := playwright.Run()
 	if err != nil {
-		log.Fatalf("could not start playwright: %v", err)
+		log.Printf("could not start playwright: %v", err)
 		return nil, nil, nil, err
 	}
 
@@ -19,7 +19,7 @@ func SetUpEngine() (*playwright.Playwright, playwright.Browser, playwright.Page,
 	})
 	if err != nil {
 		_ = pw.Stop()
-		log.Fatalf("could not setup headless browser: %v", err)
+		log.Printf("could not setup headless browser: %v", err)
 		return nil, nil, nil, err
 	}
 
@@ -27,7 +27,7 @@ func SetUpEngine() (*playwright.Playwright, playwright.Browser, playwright.Page,
 	if err != nil {
 		_ = pw.Stop()
 		_ = browser.Close()
-		log.Fatalf("could not create blank page: %v", err)
+		log.Printf("could not create blank page: %v", err)
 		return nil, nil, nil, err
 	}
 
@@ -47,27 +47,35 @@ func GotoURLDomLoaded(page playwright.Page, url string, state playwright.WaitUnt
 		WaitUntil: &state,
 	})
 	if err != nil {
-		log.Fatalf("failed to navigate to page: %v", err)
+		log.Printf("failed to navigate to page: %v", err)
 	}
 	return err
 }
 
-func GotoURLNetIdle(page playwright.Page, targetURL string, eleType string) []playwright.Locator {
+func GotoURLNetIdle(page playwright.Page, targetURL string, eleType string) ([]playwright.Locator, error) {
 	fmt.Printf("Navigating to %s... \n\n", targetURL)
 
 	_, err := page.Goto(targetURL, playwright.PageGotoOptions{
 		WaitUntil: playwright.WaitUntilStateNetworkidle,
 	})
 	if err != nil {
-		log.Fatalf("failed to navigate to page: %v", err)
+		log.Printf("network-idle navigation failed for %s: %v; retrying after DOM content loads", targetURL, err)
+		_, err = page.Goto(targetURL, playwright.PageGotoOptions{
+			WaitUntil: playwright.WaitUntilStateDomcontentloaded,
+		})
+		if err != nil {
+			log.Printf("failed to navigate to page after fallback: %v", err)
+			return nil, err
+		}
 	}
 
 	links := page.Locator(eleType)
 
 	elements, err := links.All()
 	if err != nil {
-		log.Fatalf("failed to get elements of type %v: %v", eleType, err)
+		log.Printf("failed to get elements of type %v: %v", eleType, err)
+		return nil, err
 	}
 
-	return elements
+	return elements, nil
 }

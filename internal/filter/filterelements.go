@@ -16,11 +16,15 @@ import (
 )
 
 // TODO: seperation of concerns and make less monolithic
-func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.Link, baseURL string) {
+func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.Link, baseURL string, onSaved func(int)) int {
+	savedCount := 0
 	parsedBaseURL, err := url.Parse(baseURL)
 	if err != nil {
-		log.Printf("failed to parse base URL: %v", err)
+		log.Printf("failed to parse base URL %q: %v", baseURL, err)
+		return savedCount
 	}
+
+	seenURLs := make(map[string]struct{}, len(elements))
 
 	for _, link := range elements {
 		parsedHref, err := url.Parse(link.Href)
@@ -30,6 +34,15 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 		}
 
 		targetURL := parsedBaseURL.ResolveReference(parsedHref).String()
+		if parsedTarget, parseErr := url.Parse(targetURL); parseErr == nil {
+			parsedTarget.Fragment = ""
+			targetURL = parsedTarget.String()
+		}
+
+		if _, seen := seenURLs[targetURL]; seen {
+			continue
+		}
+		seenURLs[targetURL] = struct{}{}
 
 		err = browser.GotoURLDomLoaded(page, targetURL, *playwright.WaitUntilStateDomcontentloaded)
 		if err != nil {
@@ -37,17 +50,13 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 			continue
 		}
 
-		// file, err := os.OpenFile("jobData.json", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-		// if err != nil {
-		// 	log.Fatalf("failed to create output file: %v", err)
-		// }
-
 		jobRecord := models.JobRecord{
 			AquiredTime:     time.Now(),
 			SiteAquiredFrom: baseURL,
 			TargetURL:       targetURL,
 		}
 
+		// Reorganize this to reduce nesting
 		scriptTags, err := page.Locator("script").All()
 		if err == nil {
 			for i, s := range scriptTags {
@@ -57,6 +66,8 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 					continue
 				}
 
+				// Push the checks for each into a seperate method
+				// Check for google schema
 				if strings.Contains(text, `"@context"`) && strings.Contains(text, `JobPosting`) && !strings.Contains(text, `"pageProps"`) {
 					var schema models.GoogleJobSchema
 					err := json.Unmarshal([]byte(text), &schema)
@@ -68,11 +79,12 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 					}
 				}
 
+				// Check for Nextjs data
 				if strings.Contains(text, `"pageProps"`) && strings.Contains(text, `"jobListing"`) {
 					var nextData models.NextDataRoot
 					err := json.Unmarshal([]byte(text), &nextData)
 					if err != nil {
-						log.Printf("[Scrip Tag %d] failed to unmarshal NextData: %v\n", i+1, err)
+						log.Printf("[Script Tag %d] failed to unmarshal NextData: %v\n", i+1, err)
 					} else {
 						jobRecord.NextData = nextData.Props.PageProps.JobListing
 						log.Printf("[+] successfully unmarshaled Next.js Job Data\n")
@@ -81,8 +93,31 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 
 			}
 		} else {
-			log.Printf("faild to get <script> tags: %v\n", err)
+			log.Printf("failed to get <script> tags: %v\n", err)
+		}
 
+		// Some career sites (including EA) do not expose a JobPosting JSON-LD
+		// object in a shape we currently understand. The listing page already gave
+		// us a useful job title, so preserve the discovered job instead of dropping it.
+		if strings.TrimSpace(jobRecord.GoogleJobSchema.Title) == "" && strings.TrimSpace(jobRecord.NextData.Title) == "" {
+			fallbackTitle := strings.TrimSpace(link.Text)
+			if fallbackTitle == "" {
+				if h1 := page.Locator("h1").First(); h1 != nil {
+					if text, textErr := h1.TextContent(); textErr == nil {
+						fallbackTitle = strings.TrimSpace(text)
+					}
+				}
+			}
+
+			if fallbackTitle != "" {
+				jobRecord.GoogleJobSchema = models.GoogleJobSchema{
+					Context: "fallback",
+					Type:    "JobPosting",
+					URL:     targetURL,
+					Title:   fallbackTitle,
+				}
+				log.Printf("[+] using discovered link text as fallback job title: %q", fallbackTitle)
+			}
 		}
 
 		err = database.SaveJobRecord(db, jobRecord)
@@ -90,21 +125,11 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 			log.Printf("failed to save job record to SQLite: %v \n", err)
 		} else {
 			log.Printf("saved job record to SQLite\n")
-
+			savedCount++
+			if onSaved != nil {
+				onSaved(savedCount)
+			}
 		}
-
-		// jsonData, err := json.Marshal(jobRecord)
-		// if err != nil {
-		// 	log.Printf("failed to marshal job record to JSON: %v\n", err)
-		// } else {
-		// 	_, err := file.Write(append(jsonData, '\n'))
-		// 	if err != nil {
-		// 		log.Printf("failed to write JSON to file: %V\n", err)
-		// 	} else {
-		// 		fmt.Printf("sucessfully saved job to record\n")
-		// 	}
-		// }
-		// file.Close()
 	}
-
+	return savedCount
 }

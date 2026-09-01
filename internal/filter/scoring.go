@@ -15,8 +15,11 @@ func CalculateLinkConfidence(link models.Link, historicalClasses map[string]int)
 	// Not really able to find anythign worth text based scoring
 	// textLower := strings.ToLower(text)
 
-	// Discarding obvious deadend links
-	if strings.Contains(hrefLower, "privacy") ||
+	// Discard obvious navigation/dead-end links before generic /careers/ scoring.
+	// Several career sites expose locale-switcher URLs like /careers/Home?... that
+	// otherwise look job-like because their query strings contain long numeric IDs.
+	if strings.Contains(hrefLower, "/careers/home") ||
+		strings.Contains(hrefLower, "privacy") ||
 		strings.Contains(hrefLower, "terms") ||
 		strings.Contains(hrefLower, "login") ||
 		strings.Contains(hrefLower, "share") ||
