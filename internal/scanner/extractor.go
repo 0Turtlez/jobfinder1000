@@ -1,22 +1,23 @@
-package filter
+package scanner
 
 import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"jobfinder1000/internal/browser"
-	"jobfinder1000/internal/database"
-	"jobfinder1000/internal/models"
 	"log"
 	"net/url"
 	"strings"
 	"time"
 
+	"jobfinder1000/internal/browser"
+	"jobfinder1000/internal/database"
+	"jobfinder1000/internal/models"
+
 	"github.com/mxschmitt/playwright-go"
 )
 
-// TODO: seperation of concerns and make less monolithic
-func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.Link, baseURL string, onSaved func(int)) int {
+// ExtractAndSaveJobs navigates to discovered links, extracts job schema data, and saves it to the database.
+func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link, baseURL string, onSaved func(int)) int {
 	savedCount := 0
 	parsedBaseURL, err := url.Parse(baseURL)
 	if err != nil {
@@ -44,7 +45,8 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 		}
 		seenURLs[targetURL] = struct{}{}
 
-		err = browser.GotoURLDomLoaded(page, targetURL, *playwright.WaitUntilStateDomcontentloaded)
+		// Updated to use the new browser.Navigate function from our previous refactor
+		err = browser.Navigate(page, targetURL)
 		if err != nil {
 			log.Printf("failed to navigate to: %s", targetURL)
 			continue
@@ -56,7 +58,6 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 			TargetURL:       targetURL,
 		}
 
-		// Reorganize this to reduce nesting
 		scriptTags, err := page.Locator("script").All()
 		if err == nil {
 			for i, s := range scriptTags {
@@ -66,8 +67,6 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 					continue
 				}
 
-				// Push the checks for each into a seperate method
-				// Check for google schema
 				if strings.Contains(text, `"@context"`) && strings.Contains(text, `JobPosting`) && !strings.Contains(text, `"pageProps"`) {
 					var schema models.GoogleJobSchema
 					err := json.Unmarshal([]byte(text), &schema)
@@ -79,7 +78,6 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 					}
 				}
 
-				// Check for Nextjs data
 				if strings.Contains(text, `"pageProps"`) && strings.Contains(text, `"jobListing"`) {
 					var nextData models.NextDataRoot
 					err := json.Unmarshal([]byte(text), &nextData)
@@ -90,15 +88,11 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 						log.Printf("[+] successfully unmarshaled Next.js Job Data\n")
 					}
 				}
-
 			}
 		} else {
 			log.Printf("failed to get <script> tags: %v\n", err)
 		}
 
-		// Some career sites (including EA) do not expose a JobPosting JSON-LD
-		// object in a shape we currently understand. The listing page already gave
-		// us a useful job title, so preserve the discovered job instead of dropping it.
 		if strings.TrimSpace(jobRecord.GoogleJobSchema.Title) == "" && strings.TrimSpace(jobRecord.NextData.Title) == "" {
 			fallbackTitle := strings.TrimSpace(link.Text)
 			if fallbackTitle == "" {

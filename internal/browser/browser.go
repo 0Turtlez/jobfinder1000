@@ -34,30 +34,15 @@ func SetUpEngine() (*playwright.Playwright, playwright.Browser, playwright.Page,
 	return pw, browser, page, nil
 }
 
-// TODO: These need to be reorganized and setup in a more efficient way
-// These almost share capibillities and could possibly be 1 function
-// states can and should be
-// - playwright.WaitUntilStateNetworkidle
-// - playwright.WaitUntilStateDomcontentloaded
-func GotoURLDomLoaded(page playwright.Page, url string, state playwright.WaitUntilState) error {
-
-	fmt.Printf("\nsearching: %s\n", url)
-
-	_, err := page.Goto(url, playwright.PageGotoOptions{
-		WaitUntil: &state,
-	})
-	if err != nil {
-		log.Printf("failed to navigate to page: %v", err)
-	}
-	return err
-}
-
-func GotoURLNetIdle(page playwright.Page, targetURL string, eleType string) ([]playwright.Locator, error) {
-	fmt.Printf("Navigating to %s... \n\n", targetURL)
+// Navigate safely routes the page to the target URL, trying networkidle first,
+// and falling back to domcontentloaded if the site is slow or keeps connections open.
+func Navigate(page playwright.Page, targetURL string) error {
+	fmt.Printf("Navigating to %s...\n", targetURL)
 
 	_, err := page.Goto(targetURL, playwright.PageGotoOptions{
 		WaitUntil: playwright.WaitUntilStateNetworkidle,
 	})
+
 	if err != nil {
 		log.Printf("network-idle navigation failed for %s: %v; retrying after DOM content loads", targetURL, err)
 		_, err = page.Goto(targetURL, playwright.PageGotoOptions{
@@ -65,15 +50,18 @@ func GotoURLNetIdle(page playwright.Page, targetURL string, eleType string) ([]p
 		})
 		if err != nil {
 			log.Printf("failed to navigate to page after fallback: %v", err)
-			return nil, err
+			return err
 		}
 	}
 
-	links := page.Locator(eleType)
+	return nil
+}
 
-	elements, err := links.All()
+// GetElements retrieves all locators matching the provided CSS selector.
+func GetElements(page playwright.Page, selector string) ([]playwright.Locator, error) {
+	elements, err := page.Locator(selector).All()
 	if err != nil {
-		log.Printf("failed to get elements of type %v: %v", eleType, err)
+		log.Printf("failed to get elements for selector %q: %v", selector, err)
 		return nil, err
 	}
 
