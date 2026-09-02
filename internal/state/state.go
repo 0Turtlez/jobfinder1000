@@ -49,11 +49,16 @@ func (st *StatusStore) Update(fn func(*ScanStatus)) {
 	fn(&st.s)
 }
 
+type ReviewTicket struct {
+	Review   SignatureReview
+	Decision chan filter.SignatureDecision
+}
+
 type SignatureReviewStore struct {
-	Mu       sync.Mutex
-	NextID   int
-	Current  SignatureReview
-	Response chan filter.SignatureDecision
+	Mu     sync.Mutex
+	Queue  []*ReviewTicket
+	Active map[int]*ReviewTicket
+	NextID int
 }
 
 // AppState wraps everything together
@@ -66,7 +71,8 @@ func NewAppState() *AppState {
 	return &AppState{
 		Scans: &StatusStore{},
 		SignatureReviews: &SignatureReviewStore{
-			Response: make(chan filter.SignatureDecision),
+			Queue:  make([]*ReviewTicket, 0),
+			Active: make(map[int]*ReviewTicket),
 		},
 	}
 }

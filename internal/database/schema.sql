@@ -57,3 +57,17 @@ CREATE TABLE IF NOT EXISTS links (
     signature TEXT,
     score INTEGER
 );
+
+-- Query-path indexes used by the dashboard and filter API. These are safe to
+-- apply to existing databases because schema.sql runs with IF NOT EXISTS.
+CREATE INDEX IF NOT EXISTS idx_jobs_acquired ON jobs(aquired_time DESC);
+CREATE INDEX IF NOT EXISTS idx_jobs_source ON jobs(site_aquired_from);
+CREATE INDEX IF NOT EXISTS idx_jobs_title ON jobs(title);
+CREATE INDEX IF NOT EXISTS idx_next_company ON next_data(company_name);
+CREATE INDEX IF NOT EXISTS idx_next_worksite ON next_data(meta_worksite);
+CREATE INDEX IF NOT EXISTS idx_next_job_field ON next_data(meta_job_field);
+CREATE INDEX IF NOT EXISTS idx_next_language ON next_data(language);
+CREATE INDEX IF NOT EXISTS idx_next_published ON next_data(first_published DESC);
+CREATE INDEX IF NOT EXISTS idx_google_employment ON google_job_data(employment_type);
+CREATE INDEX IF NOT EXISTS idx_google_posted ON google_job_data(date_posted DESC);
+CREATE INDEX IF NOT EXISTS idx_google_direct_apply ON google_job_data(direct_apply);

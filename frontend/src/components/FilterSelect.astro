@@ -1,0 +1,19 @@
+---
+interface Props {
+  label: string;
+  name: string;
+  id: string;
+  placeholder: string;
+  options?: Array<{ value: string; label: string }>;
+}
+
+const { label, name, id, placeholder, options = [] } = Astro.props;
+---
+
+<label class="filter-control">
+  <span>{label}</span>
+  <select name={name} form="filterForm" id={id}>
+    <option value="">{placeholder}</option>
+    {options.map((option) => <option value={option.value}>{option.label}</option>)}
+  </select>
+</label>

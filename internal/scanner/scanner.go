@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"jobfinder1000/internal/analyzer"
@@ -18,14 +19,14 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// RunScan orchestrates iterating through targets and saving the results.
+// RunScan orchestrates iterating through targets concurrently and saving the results.
 func RunScan(targets []string, appState *state.AppState, db *sql.DB) {
 	defer appState.Scans.Update(func(s *state.ScanStatus) {
 		s.Running = false
 		s.FinishedAt = time.Now().Format(time.RFC3339)
 	})
 
-	pw, browserInstance, page, err := browser.SetUpEngine()
+	pw, browserInstance, _, err := browser.SetUpEngine()
 	if err != nil {
 		appState.Scans.Update(func(s *state.ScanStatus) { s.LastError = fmt.Sprintf("setup browser: %v", err) })
 		return
@@ -33,34 +34,59 @@ func RunScan(targets []string, appState *state.AppState, db *sql.DB) {
 	defer pw.Stop()
 	defer browserInstance.Close()
 
-	for i, targetURL := range targets {
-		appState.Scans.Update(func(s *state.ScanStatus) {
-			s.Current = i + 1
-			s.Site = displaySite(targetURL)
-			s.LinksChecked = 0
-			s.PossibleJobs = 0
-			s.SavedJobs = 0
-			s.LastError = ""
-		})
+	// Spin up a parallel worker pool
+	numWorkers := 5
+	jobs := make(chan string, len(targets))
 
-		links, possible, saved, err := scanSite(db, page, targetURL, appState, func(links, possible, saved int) {
-			appState.Scans.Update(func(s *state.ScanStatus) {
-				s.LinksChecked = links
-				s.PossibleJobs = possible
-				s.SavedJobs = saved
-			})
-		})
-
-		appState.Scans.Update(func(s *state.ScanStatus) {
-			s.LinksChecked = links
-			s.PossibleJobs = possible
-			s.SavedJobs = saved
-			if err != nil {
-				s.FailedSites++
-				s.LastError = err.Error()
-			}
-		})
+	// Load all targets into the jobs channel queue
+	for _, target := range targets {
+		jobs <- target
 	}
+	close(jobs)
+
+	var wg sync.WaitGroup
+
+	for w := 1; w <= numWorkers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+
+			// Each worker gets its own isolated page tab
+			page, err := browserInstance.NewPage()
+			if err != nil {
+				log.Printf("worker failed to create page: %v", err)
+				return
+			}
+			defer page.Close()
+
+			for targetURL := range jobs {
+				appState.Scans.Update(func(s *state.ScanStatus) {
+					s.Current++
+					s.Site = displaySite(targetURL) // Indicates active working pool
+				})
+
+				_, _, _, err := scanSite(db, page, targetURL, appState, func(l, p, s int) {
+					appState.Scans.Update(func(state *state.ScanStatus) {
+						state.LinksChecked += l
+						state.PossibleJobs += p
+						state.SavedJobs += s
+					})
+				})
+
+				appState.Scans.Update(func(state *state.ScanStatus) {
+					// We removed the double-counting here.
+					// Now we only check for errors from the scan.
+					if err != nil {
+						state.FailedSites++
+						state.LastError = err.Error()
+					}
+				})
+			}
+		}()
+	}
+
+	// Block until all workers drain the jobs channel and finish
+	wg.Wait()
 }
 
 // scanSite performs the actual DOM crawling for a single URL.
@@ -69,8 +95,8 @@ func scanSite(db *sql.DB, page playwright.Page, targetURL string, appState *stat
 	approvedCount := 0
 	var approvedLinks []models.Link
 
-	err := browser.Navigate(page, targetURL)
-	if err != nil {
+	// Updated to use the refined Navigate function
+	if err := browser.Navigate(page, targetURL); err != nil {
 		report := models.SiteAuditReport{
 			URL: targetURL, ScannedAt: time.Now(), IsObfuscatedOrJS: true,
 			DiagnosticFlags: []string{fmt.Sprintf("Navigation error: %v", err)},
@@ -80,7 +106,12 @@ func scanSite(db *sql.DB, page playwright.Page, targetURL string, appState *stat
 		}
 		return 0, 0, 0, fmt.Errorf("navigation failed: %w", err)
 	}
+
+	// Updated to use the refactored GetElements function
 	elements, err := browser.GetElements(page, "a")
+	if err != nil {
+		return 0, 0, 0, fmt.Errorf("failed to get elements: %w", err)
+	}
 
 	links := filter.FilterLinks(elements)
 	scoredLinks := filter.ProcessAndTrainLinks(
@@ -118,24 +149,33 @@ func scanSite(db *sql.DB, page playwright.Page, targetURL string, appState *stat
 		log.Printf("failed to write audit log for %s: %v", targetURL, err)
 	}
 
+	// 1. Send the bulk link counts to the UI once before saving begins
+	if progress != nil {
+		progress(len(links), approvedCount, 0)
+	}
+
 	saved := 0
 	if len(approvedLinks) > 0 {
+		// Uses the renamed package reference ExtractAndSaveJobs
 		saved = ExtractAndSaveJobs(db, page, approvedLinks, targetURL, func(savedCount int) {
 			if progress != nil {
-				progress(len(links), approvedCount, savedCount)
+				// 2. Only increment the saved count by 1 per loop
+				progress(0, 0, 1)
 			}
 		})
 	}
+
 	return len(links), approvedCount, saved, nil
 }
 
 func requestSignatureReview(link models.Link, baseScore int, site string, appState *state.AppState) filter.SignatureDecision {
+	decisionChan := make(chan filter.SignatureDecision)
+
 	appState.SignatureReviews.Mu.Lock()
 	appState.SignatureReviews.NextID++
-
 	id := appState.SignatureReviews.NextID
 
-	appState.SignatureReviews.Current = state.SignatureReview{
+	review := state.SignatureReview{
 		ID:        id,
 		Pending:   true,
 		Text:      link.Text,
@@ -145,20 +185,30 @@ func requestSignatureReview(link models.Link, baseScore int, site string, appSta
 		Site:      displaySite(site),
 	}
 
+	ticket := &state.ReviewTicket{
+		Review:   review,
+		Decision: decisionChan,
+	}
+
+	// Push ticket to the queue
+	appState.SignatureReviews.Queue = append(appState.SignatureReviews.Queue, ticket)
+	appState.SignatureReviews.Active[id] = ticket
+	waitingCount := len(appState.SignatureReviews.Queue)
 	appState.SignatureReviews.Mu.Unlock()
 
 	appState.Scans.Update(func(s *state.ScanStatus) {
-		s.WaitingForSignature = true
+		s.WaitingForSignature = waitingCount > 0
 	})
 
-	decision := <-appState.SignatureReviews.Response
+	// Pause ONLY this worker thread until the frontend submits a decision
+	decision := <-decisionChan
 
 	appState.SignatureReviews.Mu.Lock()
-	appState.SignatureReviews.Current.Pending = false
+	waitingCount = len(appState.SignatureReviews.Queue)
 	appState.SignatureReviews.Mu.Unlock()
 
 	appState.Scans.Update(func(s *state.ScanStatus) {
-		s.WaitingForSignature = false
+		s.WaitingForSignature = waitingCount > 0
 	})
 
 	return decision

@@ -1,0 +1,221 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import MetricCard from '../components/MetricCard.astro';
+---
+
+<Layout title="JobFinder — Database Dashboard" theme="dark">
+  <main class="app-shell">
+    <PageHeader
+      eyebrow="SQLite access layer"
+      title="Database dashboard"
+      description="Monitor stored records, scrape coverage, and the latest synchronized jobs."
+    >
+      <button slot="actions" id="refreshDashboard" type="button">Refresh</button>
+      <a slot="actions" href="/filter">Query records <span aria-hidden="true">→</span></a>
+    </PageHeader>
+    <p id="lastSync" class="last-sync">Waiting for the latest acquisition timestamp.</p>
+
+    <section class="metrics" aria-label="Database metrics" aria-busy="true">
+      <MetricCard label="Total records" valueId="totalJobs" description="All synchronized jobs" />
+      <MetricCard label="Acquired today" valueId="jobsToday" description="Since midnight UTC" />
+      <MetricCard label="Last 7 days" valueId="jobsThisWeek" description="Fresh database entries" />
+      <MetricCard label="Companies" valueId="uniqueCompanies" description="Distinct captured names" />
+      <MetricCard label="Sources" valueId="uniqueSources" description="Distinct scrape origins" />
+    </section>
+
+    <div id="dashboardError" class="error" hidden></div>
+
+    <section class="dashboard-grid">
+      <article class="panel source-panel">
+        <div class="panel-heading">
+          <div><p class="section-label">Coverage</p><h2>Records by source</h2></div>
+          <span>Top 12</span>
+        </div>
+        <div id="sourceChart" class="source-chart">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </article>
+
+      <article class="panel health-panel">
+        <div class="panel-heading"><div><p class="section-label">Access</p><h2>Database health</h2></div></div>
+        <dl>
+          <div><dt>API route</dt><dd><span class="status-dot"></span> Responding</dd></div>
+          <div><dt>Storage engine</dt><dd>SQLite</dd></div>
+          <div><dt>Joined tables</dt><dd>jobs + Google + Next</dd></div>
+          <div><dt>Result cap</dt><dd>100 records / page</dd></div>
+        </dl>
+        <a class="panel-link" href="/filter">Open advanced filtering</a>
+      </article>
+    </section>
+
+    <section class="panel records-panel">
+      <div class="panel-heading">
+        <div><p class="section-label">Live data</p><h2>Latest acquired records</h2></div>
+        <label class="table-search">
+          <span class="sr-only">Filter visible records</span>
+          <input id="tableSearch" type="search" placeholder="Filter these 50 rows…" />
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Job title</th><th>Company</th><th>Source</th><th>Acquired</th><th><span class="sr-only">Open</span></th></tr>
+          </thead>
+          <tbody id="dbTableBody">
+            <tr><td colspan="6" class="table-status">Loading database records…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="visibleCount" class="visible-count"></p>
+    </section>
+  </main>
+
+  <script>
+    type Facet = { value: string; count: number };
+    type Job = { id: number; title: string; company: string; source: string; url: string; acquired: string };
+    type Dashboard = {
+      total_jobs: number; jobs_today: number; jobs_this_week: number; unique_sources: number;
+      unique_companies: number; latest_acquired: string; sources: Facet[]; recent_jobs: Job[];
+    };
+
+    const tbody = document.querySelector<HTMLTableSectionElement>('#dbTableBody')!;
+    const metrics = document.querySelector<HTMLElement>('.metrics')!;
+    const errorBox = document.querySelector<HTMLDivElement>('#dashboardError')!;
+    let recentJobs: Job[] = [];
+
+    const escapeHTML = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    })[character]!);
+    const number = (value: number) => new Intl.NumberFormat().format(value || 0);
+    const dateTime = (value: string) => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? value || 'Unknown' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    };
+    const readableValue = (value: string) => {
+      try {
+        const parsed = JSON.parse(value);
+        return parsed?.name || value;
+      } catch { return value; }
+    };
+    const safeURL = (value: string) => {
+      try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+      } catch { return ''; }
+    };
+
+    function renderSources(sources: Facet[], total: number) {
+      const chart = document.querySelector<HTMLDivElement>('#sourceChart')!;
+      if (!sources.length) {
+        chart.innerHTML = '<p class="chart-empty">No source values have been captured yet.</p>';
+        return;
+      }
+      const maximum = Math.max(...sources.map((source) => source.count), 1);
+      chart.innerHTML = sources.map((source) => `
+        <div class="source-row">
+          <div class="source-copy"><span title="${escapeHTML(source.value)}">${escapeHTML(source.value)}</span><strong>${number(source.count)}</strong></div>
+          <div class="bar-track"><span style="width:${Math.max(2, source.count / maximum * 100)}%"></span></div>
+          <small>${total ? (source.count / total * 100).toFixed(1) : '0.0'}% of records</small>
+        </div>`).join('');
+    }
+
+    function renderRows(jobs: Job[]) {
+      document.querySelector<HTMLParagraphElement>('#visibleCount')!.textContent =
+        `Showing ${jobs.length} of ${recentJobs.length} loaded records`;
+      if (!jobs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="table-status">No visible rows match that phrase.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = jobs.map((job) => `
+        <tr>
+          <td class="record-id">#${job.id}</td>
+          <td><strong>${escapeHTML(job.title || 'Untitled role')}</strong></td>
+          <td>${escapeHTML(readableValue(job.company) || '—')}</td>
+          <td><span class="source-pill">${escapeHTML(job.source || 'Unknown')}</span></td>
+          <td><time datetime="${escapeHTML(job.acquired)}">${escapeHTML(dateTime(job.acquired))}</time></td>
+          <td>${safeURL(job.url) ? `<a class="open-link" href="${escapeHTML(safeURL(job.url))}" target="_blank" rel="noreferrer" aria-label="Open ${escapeHTML(job.title)}">↗</a>` : ''}</td>
+        </tr>`).join('');
+    }
+
+    async function loadDashboard() {
+      metrics.setAttribute('aria-busy', 'true');
+      errorBox.hidden = true;
+      document.querySelector<HTMLButtonElement>('#refreshDashboard')!.disabled = true;
+      try {
+        const response = await fetch('/api/dashboard', { headers: { Accept: 'application/json' } });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Database dashboard request failed.');
+        const data = payload as Dashboard;
+        document.querySelector('#totalJobs')!.textContent = number(data.total_jobs);
+        document.querySelector('#jobsToday')!.textContent = number(data.jobs_today);
+        document.querySelector('#jobsThisWeek')!.textContent = number(data.jobs_this_week);
+        document.querySelector('#uniqueCompanies')!.textContent = number(data.unique_companies);
+        document.querySelector('#uniqueSources')!.textContent = number(data.unique_sources);
+        document.querySelector('#lastSync')!.textContent = data.latest_acquired
+          ? `Latest record acquired ${dateTime(data.latest_acquired)}`
+          : 'The database is connected but contains no records.';
+        recentJobs = data.recent_jobs || [];
+        renderSources(data.sources || [], data.total_jobs);
+        renderRows(recentJobs);
+      } catch (error) {
+        errorBox.hidden = false;
+        errorBox.textContent = error instanceof Error ? error.message : 'The database dashboard is unavailable.';
+        tbody.innerHTML = '<tr><td colspan="6" class="table-status">Could not load records.</td></tr>';
+        document.querySelector('#lastSync')!.textContent = 'Database status unavailable';
+      } finally {
+        metrics.setAttribute('aria-busy', 'false');
+        document.querySelector<HTMLButtonElement>('#refreshDashboard')!.disabled = false;
+      }
+    }
+
+    document.querySelector('#refreshDashboard')?.addEventListener('click', loadDashboard);
+    document.querySelector<HTMLInputElement>('#tableSearch')?.addEventListener('input', (event) => {
+      const phrase = (event.currentTarget as HTMLInputElement).value.trim().toLowerCase();
+      renderRows(phrase ? recentJobs.filter((job) => [job.title, job.company, job.source, String(job.id)].some((value) => value?.toLowerCase().includes(phrase))) : recentJobs);
+    });
+    loadDashboard();
+  </script>
+
+  <style>
+    .last-sync { margin: -1rem 0 1.25rem; color: var(--faint); font-size: .82rem; }
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+    :global(.metric-card) { min-width: 0; padding: 1.05rem; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(145deg, var(--surface-raised), var(--surface)); }
+    :global(.metric-card span) { display: block; color: var(--muted); font-size: .72rem; font-weight: 750; text-transform: uppercase; }
+    :global(.metric-card strong) { display: block; margin: .35rem 0 .25rem; overflow: hidden; color: var(--text-strong); font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.045em; text-overflow: ellipsis; }
+    :global(.metric-card small) { color: var(--faint); font-size: .7rem; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(18rem, .75fr); gap: 1rem; margin-top: 1rem; }
+    .panel-heading > span { color: var(--faint); font-size: .72rem; text-transform: uppercase; }
+    .source-chart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; padding: 1.25rem; }
+    .source-copy { display: flex; justify-content: space-between; gap: 1rem; color: var(--text); font-size: .78rem; }
+    .source-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .source-copy strong { color: var(--text-strong); }
+    .bar-track { height: .38rem; margin: .4rem 0 .25rem; overflow: hidden; border-radius: 99px; background: var(--surface-strong); }
+    .bar-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .source-row small { color: var(--faint); font-size: .68rem; }
+    .chart-empty { grid-column: 1 / -1; color: var(--muted); }
+    .skeleton { height: 3rem; border-radius: .4rem; background: linear-gradient(90deg, var(--surface-muted) 25%, var(--surface-strong) 45%, var(--surface-muted) 65%); background-size: 200% 100%; animation: pulse 1.3s infinite; }
+    @keyframes pulse { to { background-position: -200% 0; } }
+    .health-panel dl { margin: 0; padding: .4rem 1.25rem; }
+    .health-panel dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border); }
+    .health-panel dt { color: var(--faint); font-size: .78rem; }
+    .health-panel dd { margin: 0; color: var(--text); font-size: .78rem; font-weight: 700; text-align: right; }
+    .status-dot { display: inline-block; width: .45rem; height: .45rem; margin-right: .35rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .panel-link { display: block; margin: .85rem 1.25rem 1.15rem; padding: .65rem; border: 1px solid var(--border-strong); border-radius: .5rem; color: var(--accent); font-size: .8rem; font-weight: 750; text-align: center; text-decoration: none; }
+    .records-panel { margin-top: 1rem; }
+    .table-search input { width: min(18rem, 35vw); min-height: 2.3rem; padding: .5rem .65rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    th { padding: .75rem 1rem; color: var(--faint); background: var(--surface-muted); font-size: .68rem; letter-spacing: .07em; text-align: left; text-transform: uppercase; }
+    td { padding: .9rem 1rem; border-top: 1px solid var(--border); color: var(--muted); }
+    tbody tr:hover { background: var(--surface-muted); }
+    td strong { color: var(--text-strong); }
+    .record-id { color: var(--accent); font: 700 .73rem ui-monospace, SFMono-Regular, monospace; }
+    .source-pill { display: inline-block; max-width: 15rem; overflow: hidden; padding: .25rem .45rem; border: 1px solid var(--border); border-radius: .35rem; color: var(--text); background: var(--surface-muted); text-overflow: ellipsis; white-space: nowrap; }
+    .open-link { color: var(--accent); font-size: 1rem; text-decoration: none; }
+    .table-status { padding: 2.5rem; color: var(--faint); text-align: center; }
+    .visible-count { margin: 0; padding: .75rem 1rem; border-top: 1px solid var(--border); color: var(--faint); font-size: .72rem; text-align: right; }
+    @media (max-width: 65rem) { .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dashboard-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 42rem) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .source-chart { grid-template-columns: 1fr; } .table-search input { width: 100%; } }
+  </style>
+</Layout>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  valueId: string;
+  description: string;
+}
+
+const { label, valueId, description } = Astro.props;
+---
+
+<article class="metric-card">
+  <span>{label}</span>
+  <strong id={valueId}>—</strong>
+  <small>{description}</small>
+</article>

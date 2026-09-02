@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"jobfinder1000/internal/models"
+	"strings"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -87,16 +88,16 @@ func SaveJobRecord(db *sql.DB, record models.JobRecord) error {
 	// Google data
 	g := record.GoogleJobSchema
 	if g.Title != "" || g.URL != "" || g.ID != "" {
-		empType, _ := json.Marshal(g.EmploymentType)
-		appLocReq, _ := json.Marshal(g.ApplicantLocationRequirements)
-		jobLoc, _ := json.Marshal(g.JobLocation)
-		hiringOrg, _ := json.Marshal(g.HiringOrganization)
-		identifier, _ := json.Marshal(g.Identifier)
+		empType := marshalOptionalJSON(g.EmploymentType)
+		appLocReq := marshalOptionalJSON(g.ApplicantLocationRequirements)
+		jobLoc := marshalOptionalJSON(g.JobLocation)
+		hiringOrg := marshalOptionalJSON(g.HiringOrganization)
+		identifier := marshalOptionalJSON(g.Identifier)
 
 		_, err = tx.Exec(insertGoogleQuery,
 			jobID, g.Context, g.Type, g.ID, g.URL, g.Title, g.Description,
-			g.DatePosted, string(empType), g.DirectApply, g.JobLocationType,
-			string(appLocReq), string(jobLoc), string(hiringOrg), string(identifier),
+			g.DatePosted, empType, g.DirectApply, g.JobLocationType,
+			appLocReq, jobLoc, hiringOrg, identifier,
 		)
 		if err != nil {
 			return fmt.Errorf("failed to insert google data: %v", err)
@@ -107,16 +108,16 @@ func SaveJobRecord(db *sql.DB, record models.JobRecord) error {
 	n := record.NextData
 	if n.Title != "" || n.ID != 0 {
 		m := n.Metadata
-		nextLoc, _ := json.Marshal(n.Location)
-		billRate, _ := json.Marshal(m.BillRateRange)
+		nextLoc := marshalOptionalJSON(n.Location)
+		billRate := marshalOptionalJSON(m.BillRateRange)
 
-		minSal := fmt.Sprintf("%v %s", m.MinimumSalary.Amount, m.MinimumSalary.Unit)
-		maxSal := fmt.Sprintf("%v %s", m.MaximumSalary.Amount, m.MaximumSalary.Unit)
+		minSal := formatSalary(m.MinimumSalary)
+		maxSal := formatSalary(m.MaximumSalary)
 
 		_, err = tx.Exec(insertNextQuery,
 			jobID, n.ID, n.InternalJobID, n.RequisitionID, n.Title, n.CompanyName,
-			n.AbsoluteURL, string(nextLoc), n.UpdatedAt, n.FirstPublished, n.Language,
-			n.Content, m.Company, m.WorksiteClassification, m.JobField, minSal, maxSal, string(billRate),
+			n.AbsoluteURL, nextLoc, n.UpdatedAt, n.FirstPublished, n.Language,
+			n.Content, m.Company, m.WorksiteClassification, m.JobField, minSal, maxSal, billRate,
 		)
 		if err != nil {
 			return fmt.Errorf("failed to insert next data: %v", err)
@@ -124,6 +125,28 @@ func SaveJobRecord(db *sql.DB, record models.JobRecord) error {
 	}
 
 	return tx.Commit()
+}
+
+// marshalOptionalJSON avoids persisting a misleading literal "null" when a
+// flexible scraped field is absent. Empty text remains empty so SQLite filters
+// and the UI can distinguish it from an actual JSON value.
+func marshalOptionalJSON(value any) string {
+	if value == nil {
+		return ""
+	}
+	encoded, err := json.Marshal(value)
+	if err != nil || string(encoded) == "null" {
+		return ""
+	}
+	return string(encoded)
+}
+
+func formatSalary(salary models.Salary) string {
+	amount := strings.TrimSpace(fmt.Sprint(salary.Amount))
+	if amount == "" || amount == "<nil>" || amount == "null" {
+		return ""
+	}
+	return strings.TrimSpace(amount + " " + salary.Unit)
 }
 
 func SaveLinkRecord(db *sql.DB, link models.Link, score int) error {

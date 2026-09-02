@@ -1,29 +1,40 @@
 ---
+import AppNav from '../components/AppNav.astro';
+import '../styles/global.css';
+
 interface Props {
   title: string;
+  description?: string;
+  theme?: 'light' | 'dark';
 }
 
-const { title } = Astro.props;
+const {
+  title,
+  description = 'Scan, inspect, and filter synchronized job records.',
+  theme = 'light',
+} = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={theme} data-default-theme={theme}>
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1"
-    />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
-
-    <link
-      rel="stylesheet"
-      href="/src/styles/global.css"
-    />
+    <script is:inline define:vars={{ theme }}>
+      try {
+        const storedTheme = localStorage.getItem('jobfinder-theme');
+        document.documentElement.dataset.theme =
+          storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : theme;
+      } catch {
+        document.documentElement.dataset.theme = theme;
+      }
+    </script>
   </head>
-
   <body>
+    <AppNav currentPath={Astro.url.pathname} />
     <slot />
   </body>
 </html>

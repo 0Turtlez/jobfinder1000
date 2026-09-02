@@ -2,19 +2,23 @@
 import Layout from '../layouts/Layout.astro';
 import ScanPanel from '../components/ScanPanel.astro';
 import SignatureReview from '../components/SignatureReview.astro';
-
-import '../styles/global.css';
+import PageHeader from '../components/PageHeader.astro';
 ---
 
-<Layout title="JobFinder">
-  <main class="app">
-    <header>
-      <h1>JobFinder</h1>
-      <p>Scan career sites and review discovered jobs.</p>
-    </header>
+<Layout title="JobFinder — Crawler" theme="light">
+  <main class="app-shell app-shell--narrow">
+    <PageHeader
+      eyebrow="Crawler control"
+      title="Job finder"
+      description="Scan configured career sites and review ambiguous links before they enter the database."
+    >
+      <a slot="actions" href="/dashboard">Inspect database <span aria-hidden="true">→</span></a>
+    </PageHeader>
 
-    <ScanPanel />
-    <SignatureReview />
+    <div class="finder-stack">
+      <ScanPanel />
+      <SignatureReview />
+    </div>
   </main>
 
   <script>
