@@ -34,7 +34,7 @@ func RunScan(targets []string, appState *state.AppState, db *sql.DB) {
 	defer pw.Stop()
 	defer browserInstance.Close()
 
-	// Spin up a parallel worker pool
+	// Parallelize the scanning of targets using a worker pool pattern
 	numWorkers := 5
 	jobs := make(chan string, len(targets))
 
@@ -45,7 +45,6 @@ func RunScan(targets []string, appState *state.AppState, db *sql.DB) {
 	close(jobs)
 
 	var wg sync.WaitGroup
-
 	for w := 1; w <= numWorkers; w++ {
 		wg.Add(1)
 		go func() {
@@ -65,7 +64,7 @@ func RunScan(targets []string, appState *state.AppState, db *sql.DB) {
 					s.Site = displaySite(targetURL) // Indicates active working pool
 				})
 
-				_, _, _, err := scanSite(db, page, targetURL, appState, func(l, p, s int) {
+				_, _, _, err := scanSite(db, page, targetURL, func(l, p, s int) {
 					appState.Scans.Update(func(state *state.ScanStatus) {
 						state.LinksChecked += l
 						state.PossibleJobs += p
@@ -90,10 +89,8 @@ func RunScan(targets []string, appState *state.AppState, db *sql.DB) {
 }
 
 // scanSite performs the actual DOM crawling for a single URL.
-func scanSite(db *sql.DB, page playwright.Page, targetURL string, appState *state.AppState, progress func(int, int, int)) (int, int, int, error) {
+func scanSite(db *sql.DB, page playwright.Page, targetURL string, progress func(int, int, int)) (int, int, int, error) {
 	totalScore := 0
-	approvedCount := 0
-	var approvedLinks []models.Link
 
 	// Updated to use the refined Navigate function
 	if err := browser.Navigate(page, targetURL); err != nil {
@@ -117,17 +114,14 @@ func scanSite(db *sql.DB, page playwright.Page, targetURL string, appState *stat
 	scoredLinks := filter.ProcessAndTrainLinks(
 		links,
 		targetURL,
-		func(link models.Link, baseScore int) filter.SignatureDecision {
-			return requestSignatureReview(link, baseScore, targetURL, appState)
-		},
+		// Signature scoring is retained for link diagnostics only. Whether the
+		// target is a job is now decided by the page's structured job data.
+		func(models.Link, int) filter.SignatureDecision { return filter.SignatureSkip },
 	)
 
-	for link, score := range scoredLinks {
+	for _, link := range links {
+		score := scoredLinks[link]
 		totalScore += score
-		if score >= 20 {
-			approvedCount++
-			approvedLinks = append(approvedLinks, link)
-		}
 		if err := database.SaveLinkRecord(db, link, score); err != nil {
 			log.Printf("failed to save link %v to DB: %v", link, err)
 		}
@@ -138,10 +132,25 @@ func scanSite(db *sql.DB, page playwright.Page, targetURL string, appState *stat
 		avgScore = float64(totalScore) / float64(len(scoredLinks))
 	}
 
+	// The candidate count is deliberately not treated as a possible-job count.
+	// A record becomes a possible job only after structured data validates it.
+	if progress != nil {
+		progress(len(links), 0, 0)
+	}
+
+	saved := 0
+	if len(links) > 0 {
+		saved = ExtractAndSaveJobs(db, page, links, targetURL, func(savedCount int) {
+			if progress != nil {
+				progress(0, 1, 1)
+			}
+		})
+	}
+
 	hasPagination, canNavigate := analyzer.InspectPagination(page)
-	isObfuscated, flags := analyzer.DiagnoseSite(page, elements, links, approvedCount)
+	isObfuscated, flags := analyzer.DiagnoseSite(page, elements, links, saved)
 	report := models.SiteAuditReport{
-		URL: targetURL, ScannedAt: time.Now(), TotalLinksFound: len(links), ApprovedJobsCount: approvedCount,
+		URL: targetURL, ScannedAt: time.Now(), TotalLinksFound: len(links), ApprovedJobsCount: saved,
 		AvgConfidenceScore: avgScore, HasMultiPages: hasPagination, MultiPageNavigated: canNavigate,
 		IsObfuscatedOrJS: isObfuscated, DiagnosticFlags: flags,
 	}
@@ -149,23 +158,7 @@ func scanSite(db *sql.DB, page playwright.Page, targetURL string, appState *stat
 		log.Printf("failed to write audit log for %s: %v", targetURL, err)
 	}
 
-	// 1. Send the bulk link counts to the UI once before saving begins
-	if progress != nil {
-		progress(len(links), approvedCount, 0)
-	}
-
-	saved := 0
-	if len(approvedLinks) > 0 {
-		// Uses the renamed package reference ExtractAndSaveJobs
-		saved = ExtractAndSaveJobs(db, page, approvedLinks, targetURL, func(savedCount int) {
-			if progress != nil {
-				// 2. Only increment the saved count by 1 per loop
-				progress(0, 0, 1)
-			}
-		})
-	}
-
-	return len(links), approvedCount, saved, nil
+	return len(links), saved, saved, nil
 }
 
 func requestSignatureReview(link models.Link, baseScore int, site string, appState *state.AppState) filter.SignatureDecision {

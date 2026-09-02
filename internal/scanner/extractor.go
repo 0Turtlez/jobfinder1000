@@ -67,18 +67,16 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 					continue
 				}
 
-				if strings.Contains(text, `"@context"`) && strings.Contains(text, `JobPosting`) && !strings.Contains(text, `"pageProps"`) {
-					var schema models.GoogleJobSchema
-					err := json.Unmarshal([]byte(text), &schema)
-					if err != nil {
-						log.Printf("[Script Tag %d] failed to unmarshal GoogleJobSchema: %v\n", i+1, err)
-					} else {
+				if strings.TrimSpace(jobRecord.GoogleJobSchema.Title) == "" && strings.Contains(text, `JobPosting`) {
+					if schema, found := findGoogleJobPosting(text); found {
 						jobRecord.GoogleJobSchema = schema
 						fmt.Printf("[+] successfully unmarshaled Google Job Schema\n")
+					} else if strings.Contains(text, `"@context"`) {
+						log.Printf("[Script Tag %d] contained JobPosting but was not a usable job schema\n", i+1)
 					}
 				}
 
-				if strings.Contains(text, `"pageProps"`) && strings.Contains(text, `"jobListing"`) {
+				if strings.TrimSpace(jobRecord.NextData.Title) == "" && strings.Contains(text, `"pageProps"`) && strings.Contains(text, `"jobListing"`) {
 					var nextData models.NextDataRoot
 					err := json.Unmarshal([]byte(text), &nextData)
 					if err != nil {
@@ -94,24 +92,8 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 		}
 
 		if strings.TrimSpace(jobRecord.GoogleJobSchema.Title) == "" && strings.TrimSpace(jobRecord.NextData.Title) == "" {
-			fallbackTitle := strings.TrimSpace(link.Text)
-			if fallbackTitle == "" {
-				if h1 := page.Locator("h1").First(); h1 != nil {
-					if text, textErr := h1.TextContent(); textErr == nil {
-						fallbackTitle = strings.TrimSpace(text)
-					}
-				}
-			}
-
-			if fallbackTitle != "" {
-				jobRecord.GoogleJobSchema = models.GoogleJobSchema{
-					Context: "fallback",
-					Type:    "JobPosting",
-					URL:     targetURL,
-					Title:   fallbackTitle,
-				}
-				log.Printf("[+] using discovered link text as fallback job title: %q", fallbackTitle)
-			}
+			log.Printf("skipped non-job page (no supported structured job data): %s", targetURL)
+			continue
 		}
 
 		err = database.SaveJobRecord(db, jobRecord)
@@ -126,4 +108,56 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 		}
 	}
 	return savedCount
+}
+
+// findGoogleJobPosting accepts the common JSON-LD shapes: a single object, an
+// array, or an object containing @graph. A page is only valid when a concrete
+// JobPosting with a title can be decoded into our stored schema.
+func findGoogleJobPosting(raw string) (models.GoogleJobSchema, bool) {
+	var value any
+	if err := json.Unmarshal([]byte(raw), &value); err != nil {
+		return models.GoogleJobSchema{}, false
+	}
+	return googleJobPostingFromValue(value)
+}
+
+func googleJobPostingFromValue(value any) (models.GoogleJobSchema, bool) {
+	switch current := value.(type) {
+	case []any:
+		for _, item := range current {
+			if schema, found := googleJobPostingFromValue(item); found {
+				return schema, true
+			}
+		}
+	case map[string]any:
+		if isJobPostingType(current["@type"]) {
+			encoded, err := json.Marshal(current)
+			if err == nil {
+				var schema models.GoogleJobSchema
+				if json.Unmarshal(encoded, &schema) == nil && strings.TrimSpace(schema.Title) != "" {
+					return schema, true
+				}
+			}
+		}
+		for _, child := range current {
+			if schema, found := googleJobPostingFromValue(child); found {
+				return schema, true
+			}
+		}
+	}
+	return models.GoogleJobSchema{}, false
+}
+
+func isJobPostingType(value any) bool {
+	switch types := value.(type) {
+	case string:
+		return strings.EqualFold(strings.TrimSpace(types), "JobPosting")
+	case []any:
+		for _, item := range types {
+			if isJobPostingType(item) {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -12,6 +12,7 @@ import MetricCard from '../components/MetricCard.astro';
       description="Monitor stored records, scrape coverage, and the latest synchronized jobs."
     >
       <button slot="actions" id="refreshDashboard" type="button">Refresh</button>
+      <button slot="actions" id="scanEnabledSites" type="button">Scan enabled sites</button>
       <a slot="actions" href="/filter">Query records <span aria-hidden="true">→</span></a>
     </PageHeader>
     <p id="lastSync" class="last-sync">Waiting for the latest acquisition timestamp.</p>
@@ -25,6 +26,24 @@ import MetricCard from '../components/MetricCard.astro';
     </section>
 
     <div id="dashboardError" class="error" hidden></div>
+
+    <section class="panel sites-panel" aria-labelledby="sitesHeading">
+      <div class="panel-heading sites-panel__heading">
+        <div><p class="section-label">Scan control</p><h2 id="sitesHeading">Scan sources</h2><p>Manage the career sites used by the next scan. Disabled sources stay in the registry but are skipped.</p></div>
+        <span id="activeSitesCount" class="site-count">Loading…</span>
+      </div>
+      <form id="addSiteForm" class="add-site-form">
+        <label for="newSiteURL" class="sr-only">Career site URL</label>
+        <input id="newSiteURL" name="url" type="url" inputmode="url" placeholder="https://company.com/careers" required />
+        <button type="submit">Add source</button>
+      </form>
+      <form id="addPagedSitesForm" class="add-paged-sites-form">
+        <div><label for="pageTemplate">Add paginated sources</label><input id="pageTemplate" name="template" type="text" placeholder="https://careersatdoordash.com/job-search/?spage={%v}" required /><small>Use <code>{'{%v}'}</code>, <code>%v</code>, or <code>{'{page}'}</code> where the number belongs.</small></div>
+        <label><span>From</span><input id="pageStart" name="start" type="number" min="0" max="999" value="1" required /></label><label><span>To</span><input id="pageEnd" name="end" type="number" min="0" max="999" value="99" required /></label><button type="submit">Add page range</button>
+      </form>
+      <div id="sitesStatus" class="sites-status" hidden></div>
+      <div id="sitesList" class="sites-list" aria-live="polite"><p class="table-status">Loading scan sources…</p></div>
+    </section>
 
     <section class="dashboard-grid">
       <article class="panel source-panel">
@@ -78,11 +97,14 @@ import MetricCard from '../components/MetricCard.astro';
       total_jobs: number; jobs_today: number; jobs_this_week: number; unique_sources: number;
       unique_companies: number; latest_acquired: string; sources: Facet[]; recent_jobs: Job[];
     };
+    type SiteTarget = { url: string; enabled: boolean; last_scanned: string; total_links: number; approved_jobs: number; avg_confidence_score: number; diagnostics: string[] };
+    type SitesResponse = { targets: SiteTarget[]; active_count: number };
 
     const tbody = document.querySelector<HTMLTableSectionElement>('#dbTableBody')!;
     const metrics = document.querySelector<HTMLElement>('.metrics')!;
     const errorBox = document.querySelector<HTMLDivElement>('#dashboardError')!;
     let recentJobs: Job[] = [];
+    let scanTargets: SiteTarget[] = [];
 
     const escapeHTML = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
@@ -103,6 +125,13 @@ import MetricCard from '../components/MetricCard.astro';
         const url = new URL(value);
         return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
       } catch { return ''; }
+    };
+    const siteName = (value: string) => {
+      try { return new URL(value).hostname.replace(/^www\./, ''); } catch { return value; }
+    };
+    const dateOnly = (value: string) => {
+      const date = new Date(value);
+      return value && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date) : 'Not scanned yet';
     };
 
     function renderSources(sources: Facet[], total: number) {
@@ -169,12 +198,61 @@ import MetricCard from '../components/MetricCard.astro';
       }
     }
 
+    function showSitesStatus(message: string, error = false) {
+      const output = document.querySelector<HTMLDivElement>('#sitesStatus')!;
+      output.hidden = !message; output.textContent = message; output.classList.toggle('sites-status--error', error);
+    }
+    function renderSites() {
+      const list = document.querySelector<HTMLDivElement>('#sitesList')!;
+      const active = scanTargets.filter((target) => target.enabled).length;
+      document.querySelector('#activeSitesCount')!.textContent = `${active} active · ${scanTargets.length} total`;
+      if (!scanTargets.length) { list.innerHTML = '<p class="table-status">No scan sources are configured. Add a public careers URL to begin.</p>'; return; }
+      list.innerHTML = scanTargets.map((target) => {
+        const hasDiagnostic = Boolean(target.diagnostics?.length);
+        const quality = target.last_scanned ? (hasDiagnostic || target.approved_jobs === 0 ? 'Needs review' : 'Healthy') : 'Not scanned';
+        return `<article class="site-card ${target.enabled ? '' : 'site-card--disabled'}"><div class="site-card__main"><div class="site-card__title"><span class="site-state" aria-label="${target.enabled ? 'Enabled' : 'Disabled'}"></span><div><strong>${escapeHTML(siteName(target.url))}</strong><a href="${escapeHTML(safeURL(target.url))}" target="_blank" rel="noreferrer">${escapeHTML(target.url)}</a></div></div><div class="site-card__metrics"><span><b>${target.last_scanned ? number(target.total_links) : '—'}</b>links</span><span><b>${target.last_scanned ? number(target.approved_jobs) : '—'}</b>approved</span><span><b>${target.last_scanned ? target.avg_confidence_score.toFixed(1) : '—'}</b>confidence</span><span><b>${escapeHTML(quality)}</b>${target.last_scanned ? dateOnly(target.last_scanned) : 'Waiting for first scan'}</span></div>${hasDiagnostic ? `<p class="site-card__diagnostic">${escapeHTML(target.diagnostics[0])}</p>` : ''}</div><div class="site-card__actions"><button type="button" data-site-action="scan" data-url="${escapeHTML(target.url)}" ${target.enabled ? '' : 'disabled'}>Scan</button><button type="button" data-site-action="toggle" data-url="${escapeHTML(target.url)}">${target.enabled ? 'Disable' : 'Enable'}</button><button type="button" class="site-card__delete" data-site-action="delete" data-url="${escapeHTML(target.url)}">Remove</button></div></article>`;
+      }).join('');
+    }
+    async function loadSites() {
+      try {
+        const response = await fetch('/api/sites'); const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Could not load scan sources.');
+        scanTargets = (payload as SitesResponse).targets || []; renderSites();
+      } catch (error) { showSitesStatus(error instanceof Error ? error.message : 'Could not load scan sources.', true); }
+    }
+    async function mutateSite(url: string, method: 'PATCH' | 'DELETE', body?: unknown) {
+      const response = await fetch(`/api/sites?url=${encodeURIComponent(url)}`, { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+      if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.error || 'Could not update scan source.'); }
+      await loadSites();
+    }
+    async function startSiteScan(urls: string[]) {
+      const button = document.querySelector<HTMLButtonElement>('#scanEnabledSites')!; button.disabled = true;
+      try {
+        const response = await fetch('/api/sites/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ urls }) });
+        const payload = await response.json(); if (!response.ok) throw new Error(payload.error || 'Could not start the scan.');
+        showSitesStatus(`Scan started for ${payload.sites} ${payload.sites === 1 ? 'site' : 'sites'}.`); await loadDashboard();
+      } catch (error) { showSitesStatus(error instanceof Error ? error.message : 'Could not start the scan.', true); } finally { button.disabled = false; }
+    }
+
     document.querySelector('#refreshDashboard')?.addEventListener('click', loadDashboard);
+    document.querySelector('#scanEnabledSites')?.addEventListener('click', () => startSiteScan(scanTargets.filter((target) => target.enabled).map((target) => target.url)));
+    document.querySelector<HTMLFormElement>('#addSiteForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault(); const input = document.querySelector<HTMLInputElement>('#newSiteURL')!; const formElement = event.currentTarget as HTMLFormElement; const submit = formElement.querySelector<HTMLButtonElement>('button')!; submit.disabled = true;
+      try { const response = await fetch('/api/sites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: input.value }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || 'Could not add scan source.'); input.value = ''; showSitesStatus('Source added and enabled for the next scan.'); await loadSites(); } catch (error) { showSitesStatus(error instanceof Error ? error.message : 'Could not add scan source.', true); } finally { submit.disabled = false; }
+    });
+    document.querySelector<HTMLFormElement>('#addPagedSitesForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault(); const formElement = event.currentTarget as HTMLFormElement; const submit = formElement.querySelector<HTMLButtonElement>('button')!; const template = document.querySelector<HTMLInputElement>('#pageTemplate')!, start = document.querySelector<HTMLInputElement>('#pageStart')!, end = document.querySelector<HTMLInputElement>('#pageEnd')!; submit.disabled = true;
+      try { const response = await fetch('/api/sites/batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ template: template.value, start: Number(start.value), end: Number(end.value) }) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || 'Could not add the page range.'); template.value = ''; showSitesStatus(`Added ${payload.added} scan ${payload.added === 1 ? 'source' : 'sources'}; skipped ${payload.skipped} duplicate or invalid URLs.`); await loadSites(); } catch (error) { showSitesStatus(error instanceof Error ? error.message : 'Could not add the page range.', true); } finally { submit.disabled = false; }
+    });
+    document.querySelector('#sitesList')?.addEventListener('click', async (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-site-action]'); if (!button) return; const action = button.dataset.siteAction, url = button.dataset.url || '';
+      try { if (action === 'scan') await startSiteScan([url]); if (action === 'toggle') { const target = scanTargets.find((item) => item.url === url); if (target) await mutateSite(url, 'PATCH', { enabled: !target.enabled }); } if (action === 'delete' && window.confirm(`Remove ${siteName(url)} from future scans?`)) await mutateSite(url, 'DELETE'); } catch (error) { showSitesStatus(error instanceof Error ? error.message : 'Could not update scan source.', true); }
+    });
     document.querySelector<HTMLInputElement>('#tableSearch')?.addEventListener('input', (event) => {
       const phrase = (event.currentTarget as HTMLInputElement).value.trim().toLowerCase();
       renderRows(phrase ? recentJobs.filter((job) => [job.title, job.company, job.source, String(job.id)].some((value) => value?.toLowerCase().includes(phrase))) : recentJobs);
     });
-    loadDashboard();
+    loadDashboard(); loadSites();
   </script>
 
   <style>
@@ -185,6 +263,24 @@ import MetricCard from '../components/MetricCard.astro';
     :global(.metric-card strong) { display: block; margin: .35rem 0 .25rem; overflow: hidden; color: var(--text-strong); font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.045em; text-overflow: ellipsis; }
     :global(.metric-card small) { color: var(--faint); font-size: .7rem; }
     .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(18rem, .75fr); gap: 1rem; margin-top: 1rem; }
+    .sites-panel { margin-top: 1rem; }
+    .sites-panel__heading p:not(.section-label) { margin: .35rem 0 0; color: var(--muted); font-size: .8rem; }
+    .site-count { align-self: center; padding: .36rem .55rem; border-radius: 999px; color: var(--accent-contrast); background: var(--accent); font-size: .72rem; font-weight: 800; }
+    .add-site-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface-muted); }
+    .add-site-form input { min-height: 2.55rem; }
+    .add-site-form button, .site-card__actions button { min-height: 2.4rem; padding: .45rem .7rem; border: 1px solid var(--border-strong); border-radius: .5rem; color: var(--text); background: var(--surface); font-size: .74rem; font-weight: 800; }
+    .add-site-form button, .site-card__actions button:first-child { border-color: var(--accent); color: var(--accent-contrast); background: var(--accent); }
+    .add-paged-sites-form { display: grid; grid-template-columns: minmax(13rem, 1fr) 4.5rem 4.5rem auto; align-items: end; gap: .6rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--accent-soft) 28%, var(--surface)); }
+    .add-paged-sites-form label, .add-paged-sites-form > div { min-width: 0; }.add-paged-sites-form label > span, .add-paged-sites-form > div > label { display: block; margin-bottom: .35rem; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }.add-paged-sites-form input { width: 100%; min-height: 2.45rem; }.add-paged-sites-form small { display: block; margin-top: .35rem; color: var(--faint); font-size: .67rem; }.add-paged-sites-form code { padding: .05rem .25rem; border-radius: .22rem; color: var(--accent); background: var(--surface-strong); font-family: ui-monospace, SFMono-Regular, monospace; }.add-paged-sites-form button { min-height: 2.45rem; padding: .45rem .7rem; border: 1px solid var(--accent); border-radius: .5rem; color: var(--accent-contrast); background: var(--accent); font-size: .74rem; font-weight: 800; white-space: nowrap; }
+    .sites-status { margin: .85rem 1.25rem 0; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: .5rem; color: var(--muted); background: var(--surface-muted); font-size: .76rem; }
+    .sites-status--error { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); color: var(--danger); background: var(--danger-soft); }
+    .sites-list { display: grid; gap: .65rem; padding: 1rem 1.25rem 1.25rem; }
+    .site-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; padding: .9rem; border: 1px solid var(--border); border-radius: .7rem; background: var(--surface); }
+    .site-card--disabled { opacity: .63; background: var(--surface-muted); }
+    .site-card__title { display: flex; gap: .65rem; min-width: 0; }.site-card__title > div { min-width: 0; }.site-card__title strong { display: block; color: var(--text-strong); font-size: .88rem; }.site-card__title a { display: block; max-width: 48rem; overflow: hidden; margin-top: .2rem; color: var(--muted); font-size: .7rem; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }.site-card__title a:hover { color: var(--accent); }
+    .site-state { flex: 0 0 auto; width: .55rem; height: .55rem; margin-top: .32rem; border-radius: 50%; background: #48b986; box-shadow: 0 0 0 3px color-mix(in srgb, #48b986 18%, transparent); }.site-card--disabled .site-state { background: var(--faint); box-shadow: none; }
+    .site-card__metrics { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: .75rem; }.site-card__metrics span { display: grid; gap: .12rem; color: var(--faint); font-size: .64rem; text-transform: uppercase; }.site-card__metrics b { overflow: hidden; max-width: 13rem; color: var(--text); font-size: .75rem; text-overflow: ellipsis; text-transform: none; white-space: nowrap; }.site-card__diagnostic { margin: .65rem 0 0; color: var(--danger); font-size: .72rem; }
+    .site-card__actions { display: flex; align-items: flex-start; gap: .42rem; }.site-card__actions button:nth-child(2) { color: var(--muted); }.site-card__actions .site-card__delete { color: var(--danger); }
     .panel-heading > span { color: var(--faint); font-size: .72rem; text-transform: uppercase; }
     .source-chart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; padding: 1.25rem; }
     .source-copy { display: flex; justify-content: space-between; gap: 1rem; color: var(--text); font-size: .78rem; }
@@ -216,6 +312,6 @@ import MetricCard from '../components/MetricCard.astro';
     .table-status { padding: 2.5rem; color: var(--faint); text-align: center; }
     .visible-count { margin: 0; padding: .75rem 1rem; border-top: 1px solid var(--border); color: var(--faint); font-size: .72rem; text-align: right; }
     @media (max-width: 65rem) { .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dashboard-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 42rem) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .source-chart { grid-template-columns: 1fr; } .table-search input { width: 100%; } }
+    @media (max-width: 42rem) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .source-chart { grid-template-columns: 1fr; } .table-search input { width: 100%; } .add-site-form, .add-paged-sites-form { grid-template-columns: 1fr; } .site-card { grid-template-columns: 1fr; } .site-card__actions { flex-wrap: wrap; } .site-card__title a { max-width: 17rem; } }
   </style>
 </Layout>

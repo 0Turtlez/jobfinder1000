@@ -3,3 +3,5 @@
 /go.sum
 /jobData.json
 /jobs.db
+
+.env
