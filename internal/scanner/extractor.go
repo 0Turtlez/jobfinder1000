@@ -3,14 +3,13 @@ package scanner
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
-	"log"
 	"net/url"
 	"strings"
 	"time"
 
 	"jobfinder1000/internal/browser"
 	"jobfinder1000/internal/database"
+	"jobfinder1000/internal/logger"
 	"jobfinder1000/internal/models"
 
 	"github.com/mxschmitt/playwright-go"
@@ -19,9 +18,10 @@ import (
 // ExtractAndSaveJobs navigates to discovered links, extracts job schema data, and saves it to the database.
 func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link, baseURL string, onSaved func(int)) int {
 	savedCount := 0
+
 	parsedBaseURL, err := url.Parse(baseURL)
 	if err != nil {
-		log.Printf("failed to parse base URL %q: %v", baseURL, err)
+		logger.Log.Error("failed to parse base URL %q: %v", baseURL, err)
 		return savedCount
 	}
 
@@ -30,7 +30,7 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 	for _, link := range elements {
 		parsedHref, err := url.Parse(link.Href)
 		if err != nil {
-			log.Printf("failed to parse href %q: %v", link.Href, err)
+			logger.Log.Error("failed to parse href %q: %v", link.Href, err)
 			continue
 		}
 
@@ -45,19 +45,32 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 		}
 		seenURLs[targetURL] = struct{}{}
 
-		// Updated to use the new browser.Navigate function from our previous refactor
-		err = browser.Navigate(page, targetURL)
-		if err != nil {
-			log.Printf("failed to navigate to: %s", targetURL)
+		// Check if URL already exists in the database to avoid duplicate job entries
+		var exists int
+		checkErr := db.QueryRow("SELECT 1 FROM jobs WHERE target_url = ? LIMIT 1", targetURL).Scan(&exists)
+		if checkErr == nil {
+			logger.Log.Info("skipped already saved job: %s", targetURL)
+			continue
+		} else if checkErr != sql.ErrNoRows {
+			logger.Log.Error("failed to check if job exists in DB for %s: %v", targetURL, checkErr)
 			continue
 		}
 
+		// Navigate to the target URL and extract job data
+		err = browser.Navigate(page, targetURL)
+		if err != nil {
+			logger.Log.Error("failed to navigate to: %s", targetURL)
+			continue
+		}
+
+		// Initialize a new job record with the base URL and target URL
 		jobRecord := models.JobRecord{
 			AquiredTime:     time.Now(),
 			SiteAquiredFrom: baseURL,
 			TargetURL:       targetURL,
 		}
 
+		// Extract structured job data from <script> tags
 		scriptTags, err := page.Locator("script").All()
 		if err == nil {
 			for i, s := range scriptTags {
@@ -70,9 +83,9 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 				if strings.TrimSpace(jobRecord.GoogleJobSchema.Title) == "" && strings.Contains(text, `JobPosting`) {
 					if schema, found := findGoogleJobPosting(text); found {
 						jobRecord.GoogleJobSchema = schema
-						fmt.Printf("[+] successfully unmarshaled Google Job Schema\n")
+						logger.Log.Info("[+] successfully unmarshaled Google Job Schema\n")
 					} else if strings.Contains(text, `"@context"`) {
-						log.Printf("[Script Tag %d] contained JobPosting but was not a usable job schema\n", i+1)
+						logger.Log.Info("[Script Tag %d] contained JobPosting but was not a usable job schema\n", i+1)
 					}
 				}
 
@@ -80,27 +93,27 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 					var nextData models.NextDataRoot
 					err := json.Unmarshal([]byte(text), &nextData)
 					if err != nil {
-						log.Printf("[Script Tag %d] failed to unmarshal NextData: %v\n", i+1, err)
+						logger.Log.Error("[Script Tag %d] failed to unmarshal NextData: %v\n", i+1, err)
 					} else {
 						jobRecord.NextData = nextData.Props.PageProps.JobListing
-						log.Printf("[+] successfully unmarshaled Next.js Job Data\n")
+						logger.Log.Info("[+] successfully unmarshaled Next.js Job Data\n")
 					}
 				}
 			}
 		} else {
-			log.Printf("failed to get <script> tags: %v\n", err)
+			logger.Log.Error("failed to get <script> tags: %v\n", err)
 		}
 
 		if strings.TrimSpace(jobRecord.GoogleJobSchema.Title) == "" && strings.TrimSpace(jobRecord.NextData.Title) == "" {
-			log.Printf("skipped non-job page (no supported structured job data): %s", targetURL)
+			logger.Log.Info("skipped non-job page (no supported structured job data): %s", targetURL)
 			continue
 		}
 
 		err = database.SaveJobRecord(db, jobRecord)
 		if err != nil {
-			log.Printf("failed to save job record to SQLite: %v \n", err)
+			logger.Log.Error("failed to save job record to SQLite: %v \n", err)
 		} else {
-			log.Printf("saved job record to SQLite\n")
+			logger.Log.Info("saved job record to SQLite\n")
 			savedCount++
 			if onSaved != nil {
 				onSaved(savedCount)

@@ -1,183 +1,141 @@
 URL,ScannedAt,TotalLinks,ApprovedJobs,AvgConfidenceScore,HasMultiPages,MultiPageNavigated,IsObfuscatedOrJS,DiagnosticFlags
-https://careers.airbnb.com/positions/,2026-09-01T21:31:05-05:00,44,0,-36.67,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=3,2026-09-01T21:31:06-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=5,2026-09-01T21:31:07-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=2,2026-09-01T21:31:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=6,2026-09-01T21:31:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=7,2026-09-01T21:31:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=4,2026-09-01T21:31:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=8,2026-09-01T21:31:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=9,2026-09-01T21:31:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=11,2026-09-01T21:31:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=10,2026-09-01T21:31:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=12,2026-09-01T21:31:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=13,2026-09-01T21:31:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=14,2026-09-01T21:31:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=15,2026-09-01T21:31:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=16,2026-09-01T21:31:12-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=17,2026-09-01T21:31:12-05:00,36,0,-50.00,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://jobs.ea.com/en_US/careers/Home/?8171=%5B10618%5D&8171_format=5683&4536=%5B8313%2C8304%2C8301%5D&4536_format=3019&listFilterMode=1&jobRecordsPerPage=20&,2026-09-01T21:31:15-05:00,159,19,-24.08,false,false,false,
-https://www.okta.com/company/careers/job-listing/,2026-09-01T21:32:34-05:00,491,326,5.20,false,false,false,
-https://www.atlassian.com/company/careers/all-jobs?team=Engineering&location=&search=,2026-09-01T21:34:00-05:00,134,0,-44.95,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.blizzard.com/global/en/c/game-design-jobs,2026-09-01T21:34:09-05:00,55,6,-38.00,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-engineering-technology&sortBy=Most%20relevant,2026-09-01T21:34:11-05:00,55,4,-40.82,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-production-program-project-management&sortBy=Most%20relevant,2026-09-01T21:34:26-05:00,54,3,-42.19,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-qa-localization-cs&sortBy=Most%20relevant,2026-09-01T21:34:28-05:00,53,2,-43.62,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-game-design&sortBy=Most%20relevant,2026-09-01T21:34:41-05:00,56,6,-38.24,false,false,false,
-https://www.chainguard.dev/careers#open-positions,2026-09-01T21:35:19-05:00,180,86,61.19,false,false,false,
-https://www.cockroachlabs.com/careers/open-positions/,2026-09-01T21:35:22-05:00,69,4,-37.93,false,false,false,
-https://www.cloudflare.com/careers/jobs/,2026-09-01T21:35:29-05:00,77,25,9.86,true,true,false,
-https://www.ibm.com/careers/search?q=confluent,2026-09-01T21:35:39-05:00,40,0,-43.75,true,true,true,High JS-link ratio (29/70 links lack static href) | Low yield: 0 approved links despite page containing anchors
-https://www.ibm.com/careers/search?q=confluent&p=2,2026-09-01T21:36:05-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://www.ibm.com/careers/search?q=confluent&p=3,2026-09-01T21:36:09-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers,2026-09-01T21:36:12-05:00,22,20,104.55,false,false,false,
-https://www.ibm.com/careers/search?q=confluent&p=4,2026-09-01T21:36:29-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.docusign.com/careers-home/jobs?categories=Engineering&page=1&locations=San%20Francisco%2CCalifornia%2CUnited%20States%7CSeattle%2CWashington%2CUnited%20States&limit=100,2026-09-01T21:37:34-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
-https://careersatdoordash.com/job-search/,2026-09-01T21:38:04-05:00,1,0,-50.00,false,false,false,
-https://www.databricks.com/company/careers/open-positions,2026-09-01T21:38:05-05:00,1092,851,106.51,false,false,false,
-https://www.digitalocean.com/careers?query=engineer,2026-09-01T21:38:26-05:00,282,85,28.49,false,false,false,
-https://discord.com/careers#all-jobs,2026-09-01T21:38:34-05:00,191,54,34.09,true,true,false,
-https://careersatdoordash.com/job-search/?spage=2,2026-09-01T21:38:35-05:00,1,0,-50.00,false,false,false,
-https://jobs.ea.com/en_US/careers/Home/?8171=%5B10618%5D&8171_format=5683&4536=%5B8313%2C8304%2C8301%5D&4536_format=3019&listFilterMode=1&jobRecordsPerPage=20&,2026-09-01T21:41:58-05:00,159,19,-24.08,false,false,false,
-https://careers.airbnb.com/positions/?_paged=4,2026-09-01T21:42:07-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=2,2026-09-01T21:42:07-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/,2026-09-01T21:42:07-05:00,44,0,-36.67,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=3,2026-09-01T21:42:07-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=5,2026-09-01T21:42:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=7,2026-09-01T21:42:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=6,2026-09-01T21:42:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=8,2026-09-01T21:42:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=9,2026-09-01T21:42:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=12,2026-09-01T21:42:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=10,2026-09-01T21:42:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=11,2026-09-01T21:42:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=13,2026-09-01T21:42:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=15,2026-09-01T21:42:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=14,2026-09-01T21:42:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=16,2026-09-01T21:42:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=17,2026-09-01T21:42:12-05:00,36,0,-50.00,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.blizzard.com/global/en/search-results?rk=l-engineering-technology&sortBy=Most%20relevant,2026-09-01T21:42:20-05:00,55,4,-40.82,false,false,false,
-https://careers.blizzard.com/global/en/c/game-design-jobs,2026-09-01T21:42:21-05:00,55,6,-38.00,false,false,false,
-https://www.okta.com/company/careers/job-listing/,2026-09-01T21:42:25-05:00,491,326,5.20,false,false,false,
-https://www.atlassian.com/company/careers/all-jobs?team=Engineering&location=&search=,2026-09-01T21:42:32-05:00,134,0,-44.95,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.blizzard.com/global/en/search-results?rk=l-production-program-project-management&sortBy=Most%20relevant,2026-09-01T21:42:34-05:00,53,3,-42.19,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-qa-localization-cs&sortBy=Most%20relevant,2026-09-01T21:42:36-05:00,53,2,-43.62,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-game-design&sortBy=Most%20relevant,2026-09-01T21:42:37-05:00,56,6,-38.24,false,false,false,
-https://www.cloudflare.com/careers/jobs/,2026-09-01T21:42:46-05:00,77,25,9.86,true,true,false,
-https://www.chainguard.dev/careers#open-positions,2026-09-01T21:42:57-05:00,180,86,61.19,false,false,false,
-https://www.cockroachlabs.com/careers/open-positions/,2026-09-01T21:43:11-05:00,69,4,-37.93,false,false,false,
-https://www.ibm.com/careers/search?q=confluent,2026-09-01T21:43:22-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://www.ibm.com/careers/search?q=confluent&p=2,2026-09-01T21:43:47-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://www.ibm.com/careers/search?q=confluent&p=3,2026-09-01T21:43:52-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers,2026-09-01T21:43:54-05:00,22,20,104.55,false,false,false,
-https://www.ibm.com/careers/search?q=confluent&p=4,2026-09-01T21:44:18-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://discord.com/careers#all-jobs,2026-09-01T21:44:27-05:00,191,54,34.09,true,true,false,
-https://careers.docusign.com/careers-home/jobs?categories=Engineering&page=1&locations=San%20Francisco%2CCalifornia%2CUnited%20States%7CSeattle%2CWashington%2CUnited%20States&limit=100,2026-09-01T21:45:16-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
-https://www.digitalocean.com/careers?query=engineer,2026-09-01T21:45:24-05:00,181,80,-11.95,false,false,false,
-https://www.databricks.com/company/careers/open-positions,2026-09-01T21:45:25-05:00,1092,851,106.51,false,false,false,
-https://careersatdoordash.com/job-search/,2026-09-01T21:45:47-05:00,1,0,-50.00,false,false,false,
-https://careersatdoordash.com/job-search/?spage=2,2026-09-01T21:46:13-05:00,1,0,-50.00,false,false,false,
-https://careers.airbnb.com/positions/?_paged=3,2026-09-02T10:01:29-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=4,2026-09-02T10:01:29-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/,2026-09-02T10:01:30-05:00,44,0,-36.67,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=2,2026-09-02T10:01:30-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=5,2026-09-02T10:01:30-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://jobs.ea.com/en_US/careers/Home/?8171=%5B10618%5D&8171_format=5683&4536=%5B8313%2C8304%2C8301%5D&4536_format=3019&listFilterMode=1&jobRecordsPerPage=20&,2026-09-02T10:01:30-05:00,152,18,-24.62,false,false,false,
-https://careers.airbnb.com/positions/?_paged=6,2026-09-02T10:01:31-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=8,2026-09-02T10:01:31-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=7,2026-09-02T10:01:31-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=10,2026-09-02T10:01:32-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=9,2026-09-02T10:01:32-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=11,2026-09-02T10:01:32-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=12,2026-09-02T10:01:33-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=14,2026-09-02T10:01:33-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=15,2026-09-02T10:01:33-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=13,2026-09-02T10:01:34-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=16,2026-09-02T10:01:34-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=17,2026-09-02T10:01:37-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://www.atlassian.com/company/careers/all-jobs?team=Engineering&location=&search=,2026-09-02T10:01:39-05:00,136,0,-46.00,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.blizzard.com/global/en/search-results?rk=l-engineering-technology&sortBy=Most%20relevant,2026-09-02T10:01:39-05:00,55,4,-40.82,false,false,false,
-https://careers.blizzard.com/global/en/c/game-design-jobs,2026-09-02T10:01:41-05:00,55,6,-38.00,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-production-program-project-management&sortBy=Most%20relevant,2026-09-02T10:01:43-05:00,54,3,-42.19,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-qa-localization-cs&sortBy=Most%20relevant,2026-09-02T10:01:51-05:00,52,2,-43.62,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-game-design&sortBy=Most%20relevant,2026-09-02T10:01:54-05:00,56,6,-38.24,false,false,false,
-https://www.cockroachlabs.com/careers/open-positions/,2026-09-02T10:02:15-05:00,69,4,-37.93,false,false,false,
-https://www.ibm.com/careers/search?q=confluent,2026-09-02T10:03:03-05:00,41,0,-43.75,true,true,true,High JS-link ratio (29/70 links lack static href) | Low yield: 0 approved links despite page containing anchors
-https://www.ibm.com/careers/search?q=confluent&p=2,2026-09-02T10:03:36-05:00,42,0,-43.75,true,true,true,High JS-link ratio (29/70 links lack static href) | Low yield: 0 approved links despite page containing anchors
-https://www.ibm.com/careers/search?q=confluent&p=3,2026-09-02T10:03:37-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers,2026-09-02T10:03:40-05:00,22,20,104.55,false,false,false,
-https://www.ibm.com/careers/search?q=confluent&p=4,2026-09-02T10:04:07-05:00,40,0,-43.75,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://www.digitalocean.com/careers?query=engineer,2026-09-02T10:04:44-05:00,181,81,-11.48,false,false,false,
-https://www.cloudflare.com/careers/jobs/,2026-09-02T10:14:33-05:00,77,25,9.86,true,true,false,
-https://www.chainguard.dev/careers#open-positions,2026-09-02T10:14:34-05:00,180,84,60.53,false,false,false,
-https://www.okta.com/company/careers/job-listing/,2026-09-02T10:14:35-05:00,491,328,5.28,false,false,false,
-https://www.databricks.com/company/careers/open-positions,2026-09-02T10:14:45-05:00,1089,848,106.45,false,false,false,
-https://discord.com/careers#all-jobs,2026-09-02T10:15:28-05:00,191,54,34.09,true,true,false,
-https://careers.docusign.com/careers-home/jobs?categories=Engineering&page=1&locations=San%20Francisco%2CCalifornia%2CUnited%20States%7CSeattle%2CWashington%2CUnited%20States&limit=100,2026-09-02T10:16:19-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
-https://careersatdoordash.com/job-search/,2026-09-02T10:16:50-05:00,1,0,-50.00,false,false,false,
-https://careersatdoordash.com/job-search/?spage=2,2026-09-02T10:17:01-05:00,1,0,-50.00,false,false,false,
-https://careers.airbnb.com/positions/?_paged=4,2026-09-02T10:27:06-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=2,2026-09-02T10:27:06-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/,2026-09-02T10:27:06-05:00,44,0,-36.67,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=3,2026-09-02T10:27:07-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=5,2026-09-02T10:27:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=7,2026-09-02T10:27:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=6,2026-09-02T10:27:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=8,2026-09-02T10:27:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://jobs.ea.com/en_US/careers/Home/?8171=%5B10618%5D&8171_format=5683&4536=%5B8313%2C8304%2C8301%5D&4536_format=3019&listFilterMode=1&jobRecordsPerPage=20&,2026-09-02T10:27:08-05:00,152,18,-24.62,false,false,false,
-https://careers.airbnb.com/positions/?_paged=11,2026-09-02T10:27:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=12,2026-09-02T10:27:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=10,2026-09-02T10:27:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=9,2026-09-02T10:27:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=15,2026-09-02T10:27:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=13,2026-09-02T10:27:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=16,2026-09-02T10:27:11-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=14,2026-09-02T10:27:12-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=17,2026-09-02T10:27:12-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://www.atlassian.com/company/careers/all-jobs?team=Engineering&location=&search=,2026-09-02T10:27:15-05:00,136,0,-46.00,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.blizzard.com/global/en/search-results?rk=l-engineering-technology&sortBy=Most%20relevant,2026-09-02T10:27:16-05:00,55,4,-40.82,false,false,false,
-https://careers.blizzard.com/global/en/c/game-design-jobs,2026-09-02T10:27:17-05:00,55,6,-38.00,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-production-program-project-management&sortBy=Most%20relevant,2026-09-02T10:27:19-05:00,54,3,-42.19,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-qa-localization-cs&sortBy=Most%20relevant,2026-09-02T10:27:28-05:00,52,2,-43.62,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-game-design&sortBy=Most%20relevant,2026-09-02T10:27:29-05:00,56,6,-38.24,false,false,false,
-https://jobs.ea.com/en_US/careers/Home/?8171=%5B10618%5D&8171_format=5683&4536=%5B8313%2C8304%2C8301%5D&4536_format=3019&listFilterMode=1&jobRecordsPerPage=20&,2026-09-02T10:35:41-05:00,152,18,-24.62,false,false,false,
-https://careers.airbnb.com/positions/,2026-09-02T10:36:05-05:00,44,0,-36.67,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=4,2026-09-02T10:36:05-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=3,2026-09-02T10:36:05-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=2,2026-09-02T10:36:05-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=5,2026-09-02T10:36:06-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=6,2026-09-02T10:36:07-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=7,2026-09-02T10:36:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=8,2026-09-02T10:36:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=9,2026-09-02T10:36:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=10,2026-09-02T10:36:08-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=12,2026-09-02T10:36:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=11,2026-09-02T10:36:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=13,2026-09-02T10:36:09-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=14,2026-09-02T10:36:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=16,2026-09-02T10:36:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=15,2026-09-02T10:36:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=17,2026-09-02T10:36:10-05:00,44,0,-37.10,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://www.atlassian.com/company/careers/all-jobs?team=Engineering&location=&search=,2026-09-02T10:36:15-05:00,136,0,-46.00,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.blizzard.com/global/en/search-results?rk=l-engineering-technology&sortBy=Most%20relevant,2026-09-02T10:36:16-05:00,55,4,-40.82,false,false,false,
-https://careers.blizzard.com/global/en/c/game-design-jobs,2026-09-02T10:36:16-05:00,55,6,-38.00,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-production-program-project-management&sortBy=Most%20relevant,2026-09-02T10:36:19-05:00,54,3,-42.19,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-qa-localization-cs&sortBy=Most%20relevant,2026-09-02T10:36:30-05:00,52,2,-43.62,false,false,false,
-https://careers.blizzard.com/global/en/search-results?rk=l-game-design&sortBy=Most%20relevant,2026-09-02T10:36:34-05:00,56,6,-38.24,false,false,false,
-https://www.cockroachlabs.com/careers/open-positions/,2026-09-02T10:36:50-05:00,69,4,-37.93,false,false,false,
-https://careers.airbnb.com/positions/,2026-09-02T10:45:28-05:00,44,0,-45.00,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=3,2026-09-02T10:45:30-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=4,2026-09-02T10:45:33-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=2,2026-09-02T10:45:54-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=7,2026-09-02T10:48:17-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=8,2026-09-02T10:48:24-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=6,2026-09-02T10:48:40-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=5,2026-09-02T10:48:48-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=9,2026-09-02T10:50:43-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=10,2026-09-02T10:50:56-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=11,2026-09-02T10:51:05-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=12,2026-09-02T10:51:12-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=14,2026-09-02T10:53:39-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=13,2026-09-02T10:53:41-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=15,2026-09-02T10:53:44-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
-https://careers.airbnb.com/positions/?_paged=16,2026-09-02T10:55:25-05:00,44,0,-43.55,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.blizzard.com/global/en/search-results?rk=l-engineering-technology&sortBy=Most%20relevant,2026-09-02T16:58:28-05:00,55,4,8.16,false,false,false,
+https://careers.airbnb.com/positions/,2026-09-02T16:58:42-05:00,44,0,8.33,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=2,2026-09-02T17:01:00-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=3,2026-09-02T17:03:14-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=4,2026-09-02T17:05:39-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.atlassian.com/company/careers/all-jobs?team=Engineering&location=&search=,2026-09-02T17:07:10-05:00,134,0,2.02,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.blizzard.com/global/en/c/game-design-jobs,2026-09-02T17:07:31-05:00,54,6,11.00,false,false,false,
+https://careers.airbnb.com/positions/,2026-09-02T18:45:03-05:00,44,0,8.33,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.atlassian.com/company/careers/all-jobs?team=Engineering&location=&search=,2026-09-02T18:45:03-05:00,168,0,1.50,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?8171=%5B10618%5D&8171_format=5683&4536=%5B8313%2C8304%2C8301%5D&4536_format=3019&listFilterMode=1&jobRecordsPerPage=20&,2026-09-02T18:45:04-05:00,145,0,-7.46,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=2,2026-09-02T18:45:04-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.okta.com/company/careers/job-listing/,2026-09-02T18:45:05-05:00,487,0,-0.83,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.chainguard.dev/careers#open-positions,2026-09-02T18:45:05-05:00,179,0,46.80,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.blizzard.com/global/en/search-results?rk=l-engineering-technology&sortBy=Most%20relevant,2026-09-02T18:45:05-05:00,55,0,8.16,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=3,2026-09-02T18:45:06-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=4,2026-09-02T18:45:07-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.blizzard.com/global/en/c/game-design-jobs,2026-09-02T18:45:08-05:00,54,0,11.00,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.cockroachlabs.com/careers/open-positions/,2026-09-02T18:45:08-05:00,69,0,1.72,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=5,2026-09-02T18:45:08-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.blizzard.com/global/en/search-results?rk=l-production-program-project-management&sortBy=Most%20relevant,2026-09-02T18:45:10-05:00,53,0,6.77,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=6,2026-09-02T18:45:10-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers,2026-09-02T18:45:11-05:00,22,0,-9.09,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=7,2026-09-02T18:45:11-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.blizzard.com/global/en/search-results?rk=l-qa-localization-cs&sortBy=Most%20relevant,2026-09-02T18:45:12-05:00,52,0,5.32,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=8,2026-09-02T18:45:12-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=9,2026-09-02T18:45:13-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.blizzard.com/global/en/search-results?rk=l-game-design&sortBy=Most%20relevant,2026-09-02T18:45:14-05:00,56,0,10.78,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=10,2026-09-02T18:45:15-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=11,2026-09-02T18:45:16-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=12,2026-09-02T18:45:17-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.digitalocean.com/careers?query=engineer,2026-09-02T18:45:18-05:00,284,0,-0.53,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.databricks.com/company/careers/open-positions,2026-09-02T18:45:18-05:00,1089,0,-0.74,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=13,2026-09-02T18:45:19-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.docusign.com/careers-home/jobs?categories=Engineering&page=1&locations=San%20Francisco%2CCalifornia%2CUnited%20States%7CSeattle%2CWashington%2CUnited%20States&limit=100,2026-09-02T18:45:19-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.cloudflare.com/careers/jobs/,2026-09-02T18:45:20-05:00,52,0,4.03,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=14,2026-09-02T18:45:20-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://discord.com/careers#all-jobs,2026-09-02T18:45:21-05:00,186,0,-0.93,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.ibm.com/careers/search?q=confluent,2026-09-02T18:45:21-05:00,40,0,2.34,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=15,2026-09-02T18:45:21-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.duolingo.com/#careers,2026-09-02T18:45:22-05:00,74,0,-15.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=16,2026-09-02T18:45:22-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.airbnb.com/positions/?_paged=17,2026-09-02T18:45:23-05:00,44,0,8.06,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=10,2026-09-02T18:45:24-05:00,171,0,-8.56,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=20,2026-09-02T18:45:26-05:00,172,0,-7.93,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.elastic.co/jobs/department/engineering?size=n_20_n,2026-09-02T18:45:27-05:00,327,0,-0.43,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=30,2026-09-02T18:45:29-05:00,172,0,-9.18,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://ffive.wd5.myworkdayjobs.com/f5jobs,2026-09-02T18:45:30-05:00,22,0,-3.41,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=40,2026-09-02T18:45:31-05:00,173,0,-8.56,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=50,2026-09-02T18:45:34-05:00,173,0,-9.80,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://careersatdoordash.com/job-search/,2026-09-02T18:45:34-05:00,1,0,0.00,false,false,false,
+https://www.dropbox.jobs/en/jobs/?page=1#results,2026-09-02T18:45:36-05:00,2,0,-50.00,false,false,false,
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=60,2026-09-02T18:45:36-05:00,174,0,-9.18,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.ibm.com/careers/search?q=confluent&p=2,2026-09-02T18:45:37-05:00,40,0,2.34,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=70,2026-09-02T18:45:39-05:00,174,0,-10.40,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=80,2026-09-02T18:45:41-05:00,175,0,-9.80,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=90,2026-09-02T18:45:43-05:00,175,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=100,2026-09-02T18:45:46-05:00,176,0,-10.40,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.fastly.com/about/careers/current-openings,2026-09-02T18:45:46-05:00,235,0,-2.25,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.github.careers/careers-home/jobs?page=1,2026-09-02T18:45:47-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.github.careers/careers-home/jobs?page=2,2026-09-02T18:45:48-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.github.careers/careers-home/jobs?page=3,2026-09-02T18:45:48-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=110,2026-09-02T18:45:48-05:00,176,0,-11.59,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.github.careers/careers-home/jobs?page=4,2026-09-02T18:45:49-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://careersatdoordash.com/job-search/?spage=2,2026-09-02T18:45:49-05:00,1,0,0.00,false,false,false,
+https://www.github.careers/careers-home/jobs?page=5,2026-09-02T18:45:49-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.github.careers/careers-home/jobs?page=6,2026-09-02T18:45:50-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.github.careers/careers-home/jobs?page=7,2026-09-02T18:45:51-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.dropbox.jobs/en/jobs/?page=2#results,2026-09-02T18:45:51-05:00,2,0,-50.00,false,false,false,
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=120,2026-09-02T18:45:51-05:00,177,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.github.careers/careers-home/jobs?page=8,2026-09-02T18:45:51-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.github.careers/careers-home/jobs?page=9,2026-09-02T18:45:52-05:00,0,0,0.00,false,false,true,Improper entry point / 0 anchor tags found
+https://www.ibm.com/careers/search?q=confluent&p=3,2026-09-02T18:45:52-05:00,40,0,2.34,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=130,2026-09-02T18:45:53-05:00,177,0,-12.17,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://about.gitlab.com/jobs/all-jobs/,2026-09-02T18:45:54-05:00,350,0,55.25,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=140,2026-09-02T18:45:56-05:00,177,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=150,2026-09-02T18:45:58-05:00,177,0,-12.17,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=160,2026-09-02T18:46:01-05:00,177,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=170,2026-09-02T18:46:03-05:00,177,0,-12.17,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://careersatdoordash.com/job-search/?spage=3,2026-09-02T18:46:04-05:00,1,0,0.00,false,false,false,
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=180,2026-09-02T18:46:05-05:00,177,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.dropbox.jobs/en/jobs/?page=3#results,2026-09-02T18:46:06-05:00,2,0,-50.00,false,false,false,
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=190,2026-09-02T18:46:08-05:00,177,0,-12.17,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.ibm.com/careers/search?q=confluent&p=4,2026-09-02T18:46:08-05:00,40,0,2.34,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://www.instacart.careers/current-openings,2026-09-02T18:46:08-05:00,406,0,-2.72,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://job-boards.greenhouse.io/grafanalabs?page=1,2026-09-02T18:46:10-05:00,51,0,76.50,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=200,2026-09-02T18:46:10-05:00,177,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ashbyhq.com/kraken.com,2026-09-02T18:46:10-05:00,98,0,-1.02,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://job-boards.greenhouse.io/grafanalabs?page=2,2026-09-02T18:46:11-05:00,52,0,72.12,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=210,2026-09-02T18:46:12-05:00,177,0,-12.17,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://launchdarkly.com/careers/,2026-09-02T18:46:13-05:00,307,0,-77.30,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ashbyhq.com/loot-labs,2026-09-02T18:46:14-05:00,11,0,-9.09,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=220,2026-09-02T18:46:15-05:00,177,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://app.careerpuck.com/job-board/lyft,2026-09-02T18:46:17-05:00,168,0,74.55,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=230,2026-09-02T18:46:17-05:00,177,0,-12.17,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://careersatdoordash.com/job-search/?spage=4,2026-09-02T18:46:19-05:00,1,0,0.00,false,false,false,
+https://sandbox.recruiting.netflix.net/careers,2026-09-02T18:46:19-05:00,13,0,-9.09,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=240,2026-09-02T18:46:20-05:00,177,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.netlify.com/careers/#perfect-job,2026-09-02T18:46:21-05:00,136,0,-4.61,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=250,2026-09-02T18:46:22-05:00,177,0,-12.17,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.ibm.com/careers/search?q=hashicorp,2026-09-02T18:46:24-05:00,40,0,2.34,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=260,2026-09-02T18:46:24-05:00,176,0,-10.40,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.netskope.com/company/careers/open-positions,2026-09-02T18:46:25-05:00,566,0,-14.68,false,false,true,Embedded ATS iframe detected (https://job-boards.greenhouse.io/embed/job_board?for=netskope&validityToken=OwLJbvjP37KQPNakHpswBqghdgKX1hwQXIuYOZ4dRD3mgq4hEXoCBZTJHQK71UINqyYnwQS7xulJEOfXQuqAGIlo_DwpUw4KJKSF78Xonm7f_E9tgOnEQwVO4wfxr5V2T4Yij0Z9JUgvUbTk4Q7x1z6bHz5EAvLPc0nDV-_m-gSxaTT7-mDpf2q8PDjp0n1hcxNEHyqhsytBADNoKAQOcBW21lHJoVA_YFRLa06GgqQJxQa0pUCTm-gf1s5xkDZnFXj3ZtYv08Hn_NBP8vC46RAv618xy81UNgjseJ5TnYiXB34lr27iD4suMkQYemU3-NsGi_SDD3KGBMFfh22Qqg%3D%3D) | Low yield: 0 approved links despite page containing anchors
+https://job-boards.greenhouse.io/grafanalabs?page=3,2026-09-02T18:46:25-05:00,34,0,70.59,true,false,false,Low yield: 0 approved links despite page containing anchors
+https://careers.nianticlabs.com/openings/index.html,2026-09-02T18:46:25-05:00,65,0,-3.17,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://job-boards.greenhouse.io/grafanalabs,2026-09-02T18:46:26-05:00,52,0,72.12,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://careers.nintendo.com/jobs/,2026-09-02T18:46:27-05:00,65,0,-3.12,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=270,2026-09-02T18:46:27-05:00,176,0,-11.59,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://www.notion.com/careers#open-positions,2026-09-02T18:46:28-05:00,217,0,34.62,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=280,2026-09-02T18:46:30-05:00,175,0,-9.80,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://careersatdoordash.com/job-search/?spage=5,2026-09-02T18:46:34-05:00,1,0,0.00,false,false,false,
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=290,2026-09-02T18:46:35-05:00,175,0,-11.00,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=300,2026-09-02T18:46:37-05:00,174,0,-9.18,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=310,2026-09-02T18:46:40-05:00,174,0,-10.40,true,true,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=320,2026-09-02T18:46:43-05:00,137,0,-11.85,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://jobs.ea.com/en_US/careers/Home/?jobRecordsPerPage=10&jobOffset=330,2026-09-02T18:46:44-05:00,67,0,-30.26,false,false,false,Low yield: 0 approved links despite page containing anchors
+https://careersatdoordash.com/job-search/?spage=6,2026-09-02T18:46:50-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=7,2026-09-02T18:47:05-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=8,2026-09-02T18:47:20-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=9,2026-09-02T18:47:35-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=10,2026-09-02T18:47:50-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=11,2026-09-02T18:48:05-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=12,2026-09-02T18:48:20-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=13,2026-09-02T18:48:35-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=14,2026-09-02T18:48:50-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=15,2026-09-02T18:49:05-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=16,2026-09-02T18:49:21-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=17,2026-09-02T18:49:36-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=18,2026-09-02T18:49:51-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=19,2026-09-02T18:50:06-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=20,2026-09-02T18:50:21-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=21,2026-09-02T18:50:36-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=22,2026-09-02T18:50:51-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=23,2026-09-02T18:51:06-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=24,2026-09-02T18:51:21-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=25,2026-09-02T18:51:37-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=26,2026-09-02T18:51:52-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=27,2026-09-02T18:52:08-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=28,2026-09-02T18:52:23-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=29,2026-09-02T18:52:38-05:00,1,0,0.00,false,false,false,
+https://careersatdoordash.com/job-search/?spage=30,2026-09-02T18:52:54-05:00,1,0,0.00,false,false,false,

@@ -7,18 +7,19 @@ import (
 
 // Data Models
 type ScanStatus struct {
-	Running             bool   `json:"running"`
-	Current             int    `json:"current"`
-	Total               int    `json:"total"`
-	Site                string `json:"site"`
-	LinksChecked        int    `json:"links_checked"`
-	PossibleJobs        int    `json:"possible_jobs"`
-	SavedJobs           int    `json:"saved_jobs"`
-	FailedSites         int    `json:"failed_sites"`
-	LastError           string `json:"last_error"`
-	StartedAt           string `json:"started_at"`
-	FinishedAt          string `json:"finished_at"`
-	WaitingForSignature bool   `json:"waiting_for_signature"`
+	Running             bool     `json:"running"`
+	Current             int      `json:"current"`
+	Total               int      `json:"total"`
+	Site                string   `json:"site"`
+	LinksChecked        int      `json:"links_checked"`
+	PossibleJobs        int      `json:"possible_jobs"`
+	SavedJobs           int      `json:"saved_jobs"`
+	FailedSites         int      `json:"failed_sites"`
+	LastError           string   `json:"last_error"`
+	Errors              []string `json:"errors"`
+	StartedAt           string   `json:"started_at"`
+	FinishedAt          string   `json:"finished_at"`
+	WaitingForSignature bool     `json:"waiting_for_signature"`
 }
 
 type SignatureReview struct {

@@ -46,6 +46,7 @@ func (api *API) startScan(w http.ResponseWriter, targets []string) {
 			Running:   true,
 			Total:     len(targets),
 			StartedAt: time.Now().Format(time.RFC3339),
+			Errors:    []string{},
 		}
 	})
 	go scanner.RunScan(targets, api.state, api.db)

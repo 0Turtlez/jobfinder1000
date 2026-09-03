@@ -32,6 +32,12 @@ func InitDB(filepath string) (*sql.DB, error) {
 		return nil, err
 	}
 
+	// Set PRAGMA settings
+	if _, err = db.Exec("PRAGMA journal_mode = WAL;"); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("enable WAL mode: %w", err)
+	}
+
 	if _, err = db.Exec("PRAGMA foreign_keys = ON;"); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("enable foreign keys: %w", err)
@@ -54,6 +60,33 @@ func InitDB(filepath string) (*sql.DB, error) {
 
 	return db, nil
 
+}
+
+func SaveLinkRecordBatch(db *sql.DB, scoredLinks map[models.Link]int) error {
+	if len(scoredLinks) == 0 {
+		return nil
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("begin link batch transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	stmt, err := tx.Prepare(insertLinkQuery)
+	if err != nil {
+		return fmt.Errorf("prepare link insert statement: %w", err)
+	}
+
+	defer stmt.Close()
+
+	for link, score := range scoredLinks {
+		_, err := stmt.Exec(link.Href, link.Text, link.Signature, score)
+		if err != nil {
+			return fmt.Errorf("insert link record: %w", err)
+		}
+	}
+	return tx.Commit()
 }
 
 // TODO: Break up into pieces later for legibillity

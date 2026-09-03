@@ -58,6 +58,13 @@ CREATE TABLE IF NOT EXISTS links (
     score INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS site_signatures (
+    site_url TEXT,
+    signature TEXT,
+    score INTEGER,
+    PRIMARY KEY(site_url, signature)
+);
+
 -- Query-path indexes used by the dashboard and filter API. These are safe to
 -- apply to existing databases because schema.sql runs with IF NOT EXISTS.
 CREATE INDEX IF NOT EXISTS idx_jobs_acquired ON jobs(aquired_time DESC);

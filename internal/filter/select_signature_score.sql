@@ -1,0 +1,1 @@
+SELECT signature, score FROM site_signatures WHERE site_url = ?
