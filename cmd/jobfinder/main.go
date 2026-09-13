@@ -32,7 +32,7 @@ func main() {
 	router := api.NewRouter(appState, db)
 
 	// Start Server
-	addr := "127.0.0.1:8787"
+	addr := "127.0.0.1:8080"
 	logger.Log.Info("JobFinder API running on: http://%s", addr)
 	log.Fatal(http.ListenAndServe(addr, router))
 }

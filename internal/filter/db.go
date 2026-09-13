@@ -1,3 +1,4 @@
+// TODO: this should go into the database.go
 package filter
 
 import (
@@ -8,9 +9,6 @@ import (
 
 //go:embed select_signature_score.sql
 var selectSignatureScoreQuery string
-
-//go:embed insert_site_signature.sql
-var insertSiteSignatureQuery string
 
 // Still need isolate the sql queries so they are not inline
 func loadMemory(db *sql.DB, baseURL string) map[string]int {
@@ -35,9 +33,4 @@ func loadMemory(db *sql.DB, baseURL string) map[string]int {
 	}
 
 	return memory
-}
-
-func saveSiteSignature(db *sql.DB, baseURL, signature string, score int) error {
-	_, err := db.Exec(insertSiteSignatureQuery, baseURL, signature, score)
-	return err
 }

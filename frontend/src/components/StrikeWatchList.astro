@@ -1,0 +1,48 @@
+---
+interface Props {
+  warningThreshold?: number;
+}
+
+const { warningThreshold = 7 } = Astro.props;
+---
+
+<div
+  class="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-800/80"
+>
+  <div
+    class="flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-700/60"
+  >
+    <div class="flex items-center gap-2">
+      <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+      <h3
+        class="text-xs font-bold tracking-wider text-zinc-700 uppercase dark:text-zinc-200"
+      >
+        Domain Strike Exposure
+      </h3>
+    </div>
+    <span
+      id="strikeCountBadge"
+      class="text-2xs rounded bg-zinc-100 px-2 py-0.5 font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
+    >
+      0 at risk
+    </span>
+  </div>
+
+  <!-- Active Exposure Container -->
+  <div
+    id="strikeWatchlist"
+    class="max-h-48 space-y-2 overflow-y-auto pr-1"
+    data-threshold={warningThreshold}
+  >
+    <p
+      id="strikeEmptyState"
+      class="py-2 text-center text-xs text-zinc-400 italic dark:text-zinc-500"
+    >
+      No domains currently approaching the 10-strike threshold.
+    </p>
+  </div>
+</div>
+
+<script>
+  import '../scripts/strike-card.ts';
+</script>

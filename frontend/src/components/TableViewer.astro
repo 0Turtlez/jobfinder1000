@@ -1,0 +1,45 @@
+---
+interface Props {
+  headers: string[];
+  currentPage?: number;
+  totalPages?: number;
+  totalRecords?: number;
+}
+
+const { headers, currentPage = 1, totalPages = 1, totalRecords = 0 } = Astro.props;
+---
+
+<div class="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl overflow-hidden shadow-sm">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm text-zinc-600 dark:text-zinc-300">
+      <thead class="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-700 text-xs uppercase font-semibold text-zinc-500">
+        <tr>
+          {headers.map((header) => (
+            <th class="px-5 py-3">{header}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+        <slot />
+      </tbody>
+    </table>
+  </div>
+
+  <div class="px-5 py-3 flex items-center justify-between border-t border-zinc-200 dark:border-zinc-700 text-xs text-zinc-500">
+    <span>Showing Page {currentPage} of {totalPages} ({totalRecords} items)</span>
+    <div class="flex gap-2">
+      <a
+        href={`?page=${Math.max(1, currentPage - 1)}`}
+        class={`px-3 py-1 bg-zinc-100 dark:bg-zinc-700 rounded ${currentPage <= 1 ? "pointer-events-none opacity-50" : ""}`}
+      >
+        Previous
+      </a>
+      <a
+        href={`?page=${Math.min(totalPages, currentPage + 1)}`}
+        class={`px-3 py-1 bg-zinc-100 dark:bg-zinc-700 rounded ${currentPage >= totalPages ? "pointer-events-none opacity-50" : ""}`}
+      >
+        Next
+      </a>
+    </div>
+  </div>
+</div>

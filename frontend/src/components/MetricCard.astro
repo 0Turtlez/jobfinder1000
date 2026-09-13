@@ -3,13 +3,35 @@ interface Props {
   label: string;
   valueId: string;
   description: string;
+  dotColor?: string;
+  valueColor?: string;
 }
 
-const { label, valueId, description } = Astro.props;
+const {
+  label,
+  valueId,
+  description,
+  dotColor = 'bg-blue-500',
+  valueColor = 'text-zinc-900 dark:text-white',
+} = Astro.props;
 ---
 
-<article class="metric-card">
-  <span>{label}</span>
-  <strong id={valueId}>—</strong>
-  <small>{description}</small>
+<article
+  class="flex flex-col justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-700/80 dark:bg-zinc-900/40"
+>
+  <div class="flex items-center justify-between">
+    <span
+      class="text-[11px] font-bold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"
+    >
+      {label}
+    </span>
+    <span class={`h-2 w-2 rounded-full ${dotColor}`}></span>
+  </div>
+  <span
+    id={valueId}
+    class={`mt-2 block text-2xl font-black tracking-tight ${valueColor}`}
+  >
+    0
+  </span>
+  <small class="text-2xs text-zinc-400">{description}</small>
 </article>

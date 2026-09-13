@@ -1,0 +1,133 @@
+---
+// src/components/QueueViewer.astro
+---
+
+<div
+  class="panel flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-800/90"
+>
+  <div
+    class="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800"
+  >
+    <div class="flex items-center gap-2">
+      <span class="h-2.5 w-2.5 rounded-full bg-blue-500"></span>
+      <h3 class="text-sm font-bold text-zinc-900 dark:text-white">
+        Target Dispatch Queue
+      </h3>
+    </div>
+    <span
+      id="queueCountBadge"
+      class="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-xs font-bold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200"
+    >
+      0 pending
+    </span>
+  </div>
+
+  <!-- Active Domain Locks -->
+  <div class="space-y-1.5">
+    <span class="text-2xs font-bold tracking-wider text-zinc-400 uppercase">
+      Active Domain Locks (Adaptive: 1-3 Workers)
+    </span>
+    <div id="activeHostsContainer" class="flex flex-wrap gap-1.5">
+      <span class="text-xs text-zinc-400 italic">No domain locks active</span>
+    </div>
+  </div>
+
+  <!-- Next Items Up -->
+  <div class="space-y-1.5">
+    <span class="text-2xs font-bold tracking-wider text-zinc-400 uppercase">
+      Next in Queue
+    </span>
+    <div id="queueListContainer" class="space-y-1.5">
+      <p class="py-2 text-center text-xs text-zinc-400 italic">
+        Queue empty or waiting for scan.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface QueueItem {
+    url: string;
+    host: string;
+    status: 'ready' | 'shared' | 'host_locked';
+  }
+
+  interface QueueSnapshot {
+    pending_count: number;
+    active_hosts: string[];
+    items: QueueItem[];
+  }
+
+  const badge = document.getElementById('queueCountBadge');
+  const hostsContainer = document.getElementById('activeHostsContainer');
+  const listContainer = document.getElementById('queueListContainer');
+
+  window.addEventListener('queue-telemetry-update', ((
+    e: CustomEvent<QueueSnapshot>,
+  ) => {
+    const data = e.detail;
+    if (!badge || !hostsContainer || !listContainer) return;
+
+    badge.textContent = `${data.pending_count} pending`;
+
+    if (!data.active_hosts || data.active_hosts.length === 0) {
+      hostsContainer.innerHTML =
+        '<span class="text-xs text-zinc-400 italic">No domain locks active</span>';
+    } else {
+      hostsContainer.innerHTML = data.active_hosts
+        .map(
+          (h) => `
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+            ${h}
+          </span>
+        `,
+        )
+        .join('');
+    }
+
+    if (!data.items || data.items.length === 0) {
+      listContainer.innerHTML =
+        '<p class="text-xs text-zinc-400 italic py-2 text-center">Queue empty</p>';
+      return;
+    }
+
+    listContainer.innerHTML = data.items
+      .map((item) => {
+        let badgeClass =
+          'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300';
+        let badgeLabel = 'READY';
+        let borderClass =
+          'border-zinc-200/80 bg-zinc-50/50 dark:border-zinc-700/60 dark:bg-zinc-900/30';
+
+        if (item.status === 'shared') {
+          badgeClass =
+            'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300';
+          badgeLabel = 'CONCURRENT';
+          borderClass =
+            'border-blue-200/60 bg-blue-50/30 dark:border-blue-900/40 dark:bg-blue-950/20';
+        } else if (item.status === 'host_locked') {
+          badgeClass =
+            'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300';
+          badgeLabel = 'HOST LOCKED (MAX)';
+          borderClass =
+            'border-amber-200/80 bg-amber-50/40 dark:border-amber-900/40 dark:bg-amber-950/20';
+        }
+
+        return `
+        <div class="flex items-center justify-between p-2 rounded-lg border ${borderClass} text-xs">
+          <div class="min-w-0 pr-2">
+            <p class="font-mono text-xs text-zinc-700 dark:text-zinc-300 truncate" title="${item.url}">
+              ${item.url}
+            </p>
+            <span class="text-[11px] text-zinc-400">${item.host}</span>
+          </div>
+          <span class="shrink-0 font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeClass}">
+            ${badgeLabel}
+          </span>
+        </div>
+      `;
+      })
+      .join('');
+  }) as EventListener);
+</script>

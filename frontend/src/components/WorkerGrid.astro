@@ -1,0 +1,125 @@
+---
+interface Props {
+  initialWorkers?: number;
+  maxWorkers?: number;
+}
+
+const { initialWorkers = 8, maxWorkers = 8 } = Astro.props;
+
+const initialList = Array.from({ length: initialWorkers }, (_, i) => i + 1);
+---
+
+<div
+  class="panel flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-800/90"
+>
+  <div
+    class="panel-header flex items-center justify-between border-b border-zinc-200 px-0! pt-0! pb-3 dark:border-zinc-800"
+  >
+    <div>
+      <p class="eyebrow">Worker Cluster</p>
+      <h2 class="text-base font-bold text-zinc-900 dark:text-white">
+        Active Concurrency Telemetry
+      </h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <span
+        id="activeWorkerPulse"
+        class="h-2 w-2 animate-ping rounded-full bg-emerald-500"></span>
+      <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+        <span id="activeWorkerCount">{initialWorkers}</span> of {maxWorkers} Active
+      </span>
+    </div>
+  </div>
+
+  <div
+    id="workerGrid"
+    class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+    data-max-workers={maxWorkers}
+  >
+    {
+      initialList.map((id) => (
+        <article
+          id={`worker-card-${id}`}
+          data-worker-id={id}
+          data-state="idle"
+          class="worker-card flex flex-col justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5 transition-all duration-200 dark:border-zinc-700/70 dark:bg-zinc-900/40"
+        >
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-zinc-600 dark:text-zinc-400">
+              Worker-{String(id).padStart(2, '0')}
+            </span>
+            <span
+              data-status-badge
+              class="text-2xs inline-flex items-center gap-1.5 rounded-md bg-zinc-200/60 px-2 py-0.5 font-bold tracking-wider text-zinc-600 uppercase dark:bg-zinc-800 dark:text-zinc-400"
+            >
+              <span
+                data-status-dot
+                class="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"
+              />
+              <span data-status-text>Idle</span>
+            </span>
+          </div>
+
+          <div class="space-y-1">
+            <p
+              data-target-url
+              class="truncate font-mono text-xs text-zinc-500 select-all dark:text-zinc-400"
+              title="Awaiting queue..."
+            >
+              Awaiting queue...
+            </p>
+            <p
+              data-status-detail
+              class="truncate text-[11px] font-medium text-zinc-400 dark:text-zinc-500"
+            >
+              Thread standby
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</div>
+
+<template id="workerCardTemplate">
+  <article
+    data-worker-id=""
+    data-state="idle"
+    class="worker-card flex flex-col justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5 transition-all duration-200 dark:border-zinc-700/70 dark:bg-zinc-900/40"
+  >
+    <div class="flex items-center justify-between">
+      <span
+        class="worker-name font-mono text-xs font-bold text-zinc-600 dark:text-zinc-400"
+      ></span>
+      <span
+        data-status-badge
+        class="text-2xs inline-flex items-center gap-1.5 rounded-md bg-zinc-200/60 px-2 py-0.5 font-bold tracking-wider text-zinc-600 uppercase dark:bg-zinc-800 dark:text-zinc-400"
+      >
+        <span
+          data-status-dot
+          class="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
+        <span data-status-text>Idle</span>
+      </span>
+    </div>
+
+    <div class="space-y-1">
+      <p
+        data-target-url
+        class="truncate font-mono text-xs text-zinc-500 select-all dark:text-zinc-400"
+        title="Awaiting queue..."
+      >
+        Awaiting queue...
+      </p>
+      <p
+        data-status-detail
+        class="truncate text-[11px] font-medium text-zinc-400 dark:text-zinc-500"
+      >
+        Thread standby
+      </p>
+    </div>
+  </article>
+</template>
+
+<script>
+  import '../scripts/worker-grid.ts';
+</script>

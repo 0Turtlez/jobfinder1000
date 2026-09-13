@@ -1,0 +1,112 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteManagerModal from "../components/SiteManagerModal.astro";
+
+let targets: any[] = [];
+try {
+  const siteRes = await fetch("http://127.0.0.1:8080/api/sites", {
+    headers: { Accept: "application/json" },
+  });
+  if (siteRes.ok) {
+    const siteData = await siteRes.json();
+    targets = siteData.targets || [];
+  }
+} catch (error) {
+  // Graceful fallback when the Go backend is temporarily offline
+  targets = [];
+}
+
+function getRootDomain(urlStr: string): string {
+  try {
+    return new URL(urlStr).hostname.replace(/^www\./, "");
+  } catch {
+    return urlStr;
+  }
+}
+
+const grouped = targets.reduce((acc: Record<string, any>, item: any) => {
+  const domain = getRootDomain(item.url);
+  if (!acc[domain]) {
+    acc[domain] = {
+      domain,
+      urls: [],
+      totalLinks: 0,
+      totalApproved: 0,
+      strikes: item.strikes || 0,
+      blockedReason: item.blocked_reason || null,
+    };
+  }
+  acc[domain].urls.push(item);
+  acc[domain].totalLinks += (item.total_links || 0);
+  acc[domain].totalApproved += (item.approved_jobs || 0);
+  return acc;
+}, {});
+
+const domainGroups = Object.values(grouped);
+---
+
+<Layout title="Site Management | JobFinder" theme="dark">
+  <main class="max-w-6xl mx-auto p-8 space-y-6">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold">Site Targets by Domain</h1>
+        <p class="text-sm text-zinc-500">Grouped by root host to enforce per-TLD concurrency</p>
+      </div>
+      <a href="/" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Crawler</a>
+    </div>
+
+    {domainGroups.length === 0 ? (
+      <div class="p-8 text-center text-zinc-500 border border-dashed border-zinc-700 rounded-xl">
+        No targets available. Ensure the backend API is running on port 8080.
+      </div>
+    ) : (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {domainGroups.map((group: any) => (
+          <div class="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl p-5 shadow-sm space-y-3">
+            <div class="flex justify-between items-start">
+              <h2 class="font-bold text-base truncate" title={group.domain}>{group.domain}</h2>
+              {group.strikes >= 10 ? (
+                <span class="px-2 py-0.5 text-xs bg-rose-100 dark:bg-rose-900 text-rose-700 dark:text-rose-200 rounded-full font-bold">
+                  Blocked (10 Strikes)
+                </span>
+              ) : group.strikes > 0 ? (
+                <span class="px-2 py-0.5 text-xs bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-200 rounded-full font-medium">
+                  {group.strikes} Strikes
+                </span>
+              ) : (
+                <span class="px-2 py-0.5 text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200 rounded-full">
+                  Healthy
+                </span>
+              )}
+            </div>
+
+            <div class="text-xs text-zinc-500 space-y-1">
+              <p>Target URLs: <span class="font-semibold text-zinc-700 dark:text-zinc-300">{group.urls.length}</span></p>
+              <p>Scanned Candidates: <span class="font-semibold text-zinc-700 dark:text-zinc-300">{group.totalLinks}</span></p>
+              <p>Approved Jobs: <span class="font-semibold text-emerald-600">{group.totalApproved}</span></p>
+            </div>
+
+            <button
+              type="button"
+              class="open-domain-btn w-full py-2 bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-700 dark:hover:bg-zinc-600 border border-zinc-200 dark:border-zinc-600 rounded-lg text-xs font-semibold transition-colors"
+              data-group={JSON.stringify(group)}
+            >
+              Manage Domain
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+  </main>
+
+  <SiteManagerModal />
+
+  <script>
+    document.querySelectorAll(".open-domain-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const data = JSON.parse(btn.getAttribute("data-group") || "{}");
+        window.dispatchEvent(new CustomEvent("open-site-modal", { detail: data }));
+      });
+    });
+  </script>
+</Layout>

@@ -2,6 +2,7 @@ package filter
 
 import (
 	"database/sql"
+	"jobfinder1000/internal/database"
 	"jobfinder1000/internal/logger"
 	"jobfinder1000/internal/models"
 	"net/url"
@@ -15,7 +16,7 @@ func ProcessAndTrainLinks(db *sql.DB, links []models.Link, baseURL string, revie
 	seenURLs := make(map[string]struct{}, len(links))
 
 	for _, link := range links {
-		fullURL := resolveAbsoluteURL(baseURL, link.Href)
+		fullURL := ResolveAbsoluteURL(baseURL, link.Href)
 		if parsed, err := url.Parse(fullURL); err == nil {
 			parsed.Fragment = ""
 			fullURL = parsed.String()
@@ -59,7 +60,7 @@ func ProcessAndTrainLinks(db *sql.DB, links []models.Link, baseURL string, revie
 			memory[link.Signature] = 50
 			score += 50
 
-			if err := saveSiteSignature(db, baseURL, link.Signature, 50); err != nil {
+			if err := database.SaveSiteSignature(db, baseURL, link.Signature, 50); err != nil {
 				logger.Log.Warn("warning: %v", err)
 			}
 
@@ -67,7 +68,7 @@ func ProcessAndTrainLinks(db *sql.DB, links []models.Link, baseURL string, revie
 			memory[link.Signature] = -50
 			score -= 50
 
-			if err := saveSiteSignature(db, baseURL, link.Signature, -50); err != nil {
+			if err := database.SaveSiteSignature(db, baseURL, link.Signature, -50); err != nil {
 				logger.Log.Warn("warning: %v", err)
 			}
 

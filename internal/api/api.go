@@ -20,8 +20,18 @@ func NewRouter(appState *state.AppState, db *sql.DB) *http.ServeMux {
 	api := &API{state: appState, db: db}
 	mux := http.NewServeMux()
 
+	mux.HandleFunc("/api/events", api.handleEvents)
+
 	mux.HandleFunc("/api/status", api.handleStatus)
 	mux.HandleFunc("/api/scan", api.handleScan)
+
+	// Scanner Controls
+	mux.HandleFunc("/api/scanner/start", api.handleScan)
+	mux.HandleFunc("/api/scanner/pause", api.handleScanPause)
+	mux.HandleFunc("/api/scanner/reset", api.handleScanReset)
+	mux.HandleFunc("/api/scanner/capacity", api.handleScanCapacity)
+	mux.HandleFunc("/api/scanner/telemetry", api.handleScannerTelemetry)
+
 	mux.HandleFunc("/api/sites", api.handleSites)
 	mux.HandleFunc("/api/sites/batch", api.handleSiteBatch)
 	mux.HandleFunc("/api/sites/scan", api.handleSiteScan)

@@ -1,220 +1,170 @@
-interface ScanStatus {
+// scripts/scanner.ts
+export interface ScanStatusPayload {
   running: boolean;
-  total: number;
+  phase?: 'idle' | 'prescan' | 'extraction';
   current: number;
-  current_site: string;
+  total: number;
+  site: string;
   links_checked: number;
   possible_jobs: number;
   saved_jobs: number;
-  waiting_for_signature: boolean;
   error?: string;
   finished_at?: string;
 }
 
-interface SignatureReview {
-  id: number;
-  pending: boolean;
-  text: string;
-  url: string;
-  signature: string;
-  base_score: number;
-  site: string;
+export interface WorkerPayload {
+  workerId: number;
+  state: 'idle' | 'navigating' | 'extracting' | 'blocked';
+  targetUrl?: string;
+  detail?: string;
 }
 
-const get = <T extends HTMLElement>(id: string): T => {
-  const element = document.getElementById(id);
-
-  if (!element) {
-    throw new Error(`Missing element #${id}`);
-  }
-
-  return element as T;
-};
-
-const scanButton = get<HTMLButtonElement>('scanButton');
-
-async function loadStatus() {
-  const response = await fetch('/api/status');
-
-  if (!response.ok) {
-    throw new Error('Could not load scan status');
-  }
-
-  const status: ScanStatus = await response.json();
-
-  get('sitesStat').textContent =
-    `${status.current} / ${status.total}`;
-
-  get('linksStat').textContent =
-    String(status.links_checked);
-
-  get('possibleStat').textContent =
-    String(status.possible_jobs);
-
-  get('savedStat').textContent =
-    String(status.saved_jobs);
-
-  get('currentSite').textContent =
-    status.current_site || 'No scan running';
-
-  if (status.waiting_for_signature) {
-    get('scanProgress').textContent =
-      'Waiting for signature review';
-  } else if (status.running) {
-    get('scanProgress').textContent =
-      `Scanning ${status.current} / ${status.total}`;
-  } else if (status.finished_at) {
-    get('scanProgress').textContent = 'Finished';
-  } else {
-    get('scanProgress').textContent = 'Ready to scan';
-  }
-
-  scanButton.disabled = status.running;
-
-  const error = get('scanError');
-
-  if (status.error) {
-    error.hidden = false;
-    error.textContent = status.error;
-  } else {
-    error.hidden = true;
-  }
+export interface StrikePayload {
+  domain: string;
+  strikes: number;
+  blocked: boolean;
 }
 
-async function startScan() {
-  scanButton.disabled = true;
+// Cached DOM Elements
+const sitesStat = document.getElementById('sitesStat');
+const linksStat = document.getElementById('linksStat');
+const possibleStat = document.getElementById('possibleStat');
+const savedStat = document.getElementById('savedStat');
+const scanProgress = document.getElementById('scanProgress');
+const currentSite = document.getElementById('currentSite');
+const scanError = document.getElementById('scanError');
 
-  try {
-    const response = await fetch('/api/scan', {
-      method: 'POST',
-    });
+let eventSource: EventSource | null = null;
+let reconnectTimer: number | undefined;
 
-    if (!response.ok) {
-      throw new Error(await response.text());
-    }
-
-    await loadStatus();
-  } catch (error) {
-    console.error(error);
-
-    const output = get('scanError');
-    output.hidden = false;
-    output.textContent =
-      error instanceof Error
-        ? error.message
-        : 'Could not start scan';
-
-    scanButton.disabled = false;
-  }
-}
-
-scanButton.addEventListener('click', startScan);
-
-let currentSignatureID: number | null = null;
-
-async function loadSignatureReview() {
-  const response = await fetch('/api/signature');
-
-  if (!response.ok) {
-    return;
-  }
-
-  const review: SignatureReview =
-    await response.json();
-
-  const card =
-    get<HTMLElement>('signatureCard');
-
-  if (!review.pending) {
-    card.hidden = true;
-    currentSignatureID = null;
-    return;
-  }
-
-  currentSignatureID = review.id;
-
-  card.hidden = false;
-
-  get('reviewSite').textContent =
-    review.site || '—';
-
-  get('reviewText').textContent =
-    review.text || '—';
-
-  get('reviewScore').textContent =
-    String(review.base_score);
-
-  get('reviewSignature').textContent =
-    review.signature || 'classless';
-
-  const link =
-    get<HTMLAnchorElement>('reviewURL');
-
-  link.textContent =
-    review.url || '—';
-
-  link.href =
-    review.url || '#';
-}
-
-async function submitDecision(
-  decision: 'job' | 'not_job' | 'skip'
+function logToTerminal(
+  level: 'info' | 'warn' | 'error' | 'system',
+  message: string,
+  workerId?: number,
 ) {
-  if (currentSignatureID === null) {
-    return;
-  }
-
-  const response =
-    await fetch('/api/signature/decision', {
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json',
+  window.dispatchEvent(
+    new CustomEvent('terminal-log-event', {
+      detail: {
+        level,
+        message,
+        workerId,
+        timestamp: new Date().toISOString().substring(11, 19),
       },
-
-      body: JSON.stringify({
-        id: currentSignatureID,
-        decision,
-      }),
-    });
-
-  if (!response.ok) {
-    throw new Error(await response.text());
-  }
-
-  currentSignatureID = null;
-
-  get<HTMLElement>('signatureCard').hidden = true;
-
-  await loadSignatureReview();
+    }),
+  );
 }
 
-get('approveSignature').addEventListener(
-  'click',
-  () => submitDecision('job')
-);
+function updateScanStatus(status: ScanStatusPayload) {
+  const current = status.current ?? 0;
+  const total = status.total ?? 0;
+  const site = status.site ?? '';
 
-get('rejectSignature').addEventListener(
-  'click',
-  () => submitDecision('not_job')
-);
+  if (sitesStat) sitesStat.textContent = `${current} / ${total}`;
+  if (linksStat) linksStat.textContent = String(status.links_checked ?? 0);
+  if (possibleStat)
+    possibleStat.textContent = String(status.possible_jobs ?? 0);
+  if (savedStat) savedStat.textContent = String(status.saved_jobs ?? 0);
+  if (currentSite) {
+    currentSite.textContent =
+      site || (status.running ? 'Active scanning...' : 'No scan running');
+  }
 
-get('skipSignature').addEventListener(
-  'click',
-  () => submitDecision('skip')
-);
+  if (scanProgress) {
+    if (status.running) {
+      scanProgress.textContent = `Scanning (${status.phase?.toUpperCase() || 'ACTIVE'}) ${current} / ${total}`;
+    } else if (status.finished_at) {
+      scanProgress.textContent = 'Scan Complete';
+    } else {
+      scanProgress.textContent = 'Ready to scan';
+    }
+  }
 
-async function refresh() {
-  try {
-    await Promise.all([
-      loadStatus(),
-      loadSignatureReview(),
-    ]);
-  } catch (error) {
-    console.error(error);
+  if (scanError) {
+    if (status.error) {
+      scanError.hidden = false;
+      scanError.textContent = status.error;
+    } else {
+      scanError.hidden = true;
+    }
   }
 }
 
-refresh();
+function initEventStream() {
+  if (eventSource) {
+    eventSource.close();
+  }
 
-window.setInterval(refresh, 500);
+  logToTerminal('system', 'Opening SSE connection to /api/events...');
+  eventSource = new EventSource('/api/events');
+
+  eventSource.onopen = () => {
+    logToTerminal(
+      'system',
+      'SSE connection established. Live streaming active.',
+    );
+  };
+
+  eventSource.addEventListener('status', (e) => {
+    try {
+      const status: ScanStatusPayload = JSON.parse(e.data);
+      updateScanStatus(status);
+    } catch (err) {
+      console.error('Failed to parse scan status SSE event', err);
+    }
+  });
+
+  eventSource.addEventListener('log', (e) => {
+    try {
+      const log = JSON.parse(e.data);
+      logToTerminal(log.level || 'info', log.message, log.worker_id);
+    } catch {
+      logToTerminal('info', e.data);
+    }
+  });
+
+  eventSource.addEventListener('worker', (e) => {
+    try {
+      const workerData: WorkerPayload = JSON.parse(e.data);
+      window.dispatchEvent(
+        new CustomEvent('worker-telemetry-update', { detail: workerData }),
+      );
+    } catch (err) {
+      console.error('Failed to parse worker telemetry payload', err);
+    }
+  });
+
+  eventSource.addEventListener('strikes', (e) => {
+    try {
+      const strikesData: StrikePayload[] = JSON.parse(e.data);
+      window.dispatchEvent(
+        new CustomEvent('strike-telemetry-update', { detail: strikesData }),
+      );
+    } catch (err) {
+      console.error('Failed to parse strike exposure payload', err);
+    }
+  });
+
+  eventSource.addEventListener('queue', (e) => {
+    try {
+      const queueData = JSON.parse(e.data);
+      window.dispatchEvent(
+        new CustomEvent('queue-telemetry-update', { detail: queueData }),
+      );
+    } catch (err) {
+      console.error('Failed to parse queue SSE event', err);
+    }
+  });
+
+  eventSource.onerror = () => {
+    logToTerminal(
+      'warn',
+      'SSE stream connection lost. Retrying in 3 seconds...',
+    );
+    eventSource?.close();
+    eventSource = null;
+    window.clearTimeout(reconnectTimer);
+    reconnectTimer = window.setTimeout(initEventStream, 3000);
+  };
+}
+
+initEventStream();

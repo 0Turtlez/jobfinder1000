@@ -1,0 +1,33 @@
+---
+// PageSection.astro
+// Has explicit and auto column detection
+// Pass in cols={1|2|3|4} to explicitly set the number of columns
+
+interface Props {
+  cols?: 1 | 2 | 3 | 4;
+}
+
+const { cols } = Astro.props;
+
+const colVariants: Record<number, string> = {
+  1: 'grid grid-cols-1',
+  2: 'grid grid-cols-1 md:grid-cols-2',
+  3: 'grid grid-cols-1 md:grid-cols-3',
+  4: 'grid grid-cols-1 md:grid-cols-4',
+};
+---
+
+<section
+  class="mx-auto mb-8 flex w-full max-w-7xl flex-col px-4 sm:px-6 lg:px-8"
+>
+  <div
+    class:list={[
+      'w-full gap-6',
+      cols
+        ? colVariants[cols]
+        : 'grid grid-cols-1 md:auto-cols-fr md:grid-flow-col md:grid-cols-none',
+    ]}
+  >
+    <slot />
+  </div>
+</section>

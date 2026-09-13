@@ -1,7 +1,16 @@
-/elements.txt
+# Ignore Astro build outputs
+dist/
+.astro/
+
+# Ignore Node.js dependencies
+node_modules/
+
+# Ignore environment variables
+.env
+
+# Ignore Go modules and specific files
 /go.mod
 /go.sum
 /jobData.json
 /jobs.db
-
-.env
+/elements.txt

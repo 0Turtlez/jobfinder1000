@@ -1,0 +1,92 @@
+---
+interface Props {
+  maxLines?: number;
+}
+
+const { maxLines = 500 } = Astro.props;
+---
+
+<div
+  class="panel flex h-[380px] flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-0 shadow-lg"
+>
+  <!-- Terminal Header / Action Bar -->
+  <div
+    class="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/90 px-4 py-2.5 select-none"
+  >
+    <div class="flex items-center gap-2">
+      <span class="inline-block h-3 w-3 rounded-full bg-rose-500/80"></span>
+      <span class="inline-block h-3 w-3 rounded-full bg-amber-500/80"></span>
+      <span class="inline-block h-3 w-3 rounded-full bg-emerald-500/80"></span>
+      <span class="ml-2 font-mono text-xs text-zinc-400"
+        >crawler_stream.log</span
+      >
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Filter Level -->
+      <select
+        id="terminalFilter"
+        class="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 font-mono text-[11px] text-zinc-300 outline-none focus:border-blue-500"
+      >
+        <option value="all">ALL LEVELS</option>
+        <option value="info">INFO</option>
+        <option value="warn">WARN</option>
+        <option value="error">ERROR</option>
+        <option value="success">SUCCESS</option>
+      </select>
+
+      <!-- Auto-scroll Button -->
+      <button
+        id="terminalAutoScroll"
+        type="button"
+        class="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 font-mono text-[11px] font-bold text-emerald-400 transition hover:bg-zinc-700"
+        data-enabled="true"
+        title="Toggle automatic scrolling to bottom"
+      >
+        Auto-Scroll: ON
+      </button>
+
+      <!-- Copy Button -->
+      <button
+        id="terminalCopy"
+        type="button"
+        class="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 font-mono text-[11px] text-zinc-300 transition hover:bg-zinc-700"
+        title="Copy logs to clipboard"
+      >
+        Copy
+      </button>
+
+      <!-- Clear Button -->
+      <button
+        id="terminalClear"
+        type="button"
+        class="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 font-mono text-[11px] text-zinc-400 transition hover:bg-rose-950/60 hover:text-rose-400"
+        title="Clear terminal window"
+      >
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Terminal Output Window -->
+  <div
+    id="terminalLogs"
+    data-max-lines={maxLines}
+    class="flex-1 scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent space-y-1.5 overflow-y-auto p-4 font-mono text-xs leading-relaxed"
+  >
+    <div
+      class="terminal-entry flex items-start gap-2 text-zinc-500 select-none"
+      data-level="system"
+    >
+      <span class="text-zinc-600">[00:00:00]</span>
+      <span class="font-bold text-zinc-400 uppercase">[SYS]</span>
+      <span
+        >Scanner terminal initialized. Ready to receive worker telemetry events.</span
+      >
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/terminal.ts';
+</script>

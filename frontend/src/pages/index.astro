@@ -1,27 +1,51 @@
 ---
+// pages/index.astro
 import Layout from '../layouts/Layout.astro';
-import ScanPanel from '../components/ScanPanel.astro';
-import SignatureReview from '../components/SignatureReview.astro';
 import PageHeader from '../components/PageHeader.astro';
+import ScannerControls from '../components/ScannerControls.astro';
+import WorkerGrid from '../components/WorkerGrid.astro';
+import MetricsBar from '../components/MetricsBar.astro';
+import ScanStatus from '../components/ScanStatus.astro';
+import LiveLogTerminal from '../components/LiveLogTerminal.astro';
+import PageSection from '../components/PageSection.astro';
+import StrikeWatchList from '../components/StrikeWatchList.astro';
+import QueueViewer from '../components/QueueViewer.astro';
 ---
 
-<Layout title="JobFinder — Crawler" theme="light">
-  <main class="app-shell app-shell--narrow">
+<Layout title="JobFinder — Crawler Engine" theme="light">
+  <PageSection>
     <PageHeader
-      eyebrow="Crawler control"
-      title="Job finder"
-      description="Scan configured career sites and review ambiguous links before they enter the database."
-    >
-      <a slot="actions" href="/dashboard">Inspect database <span aria-hidden="true">→</span></a>
-    </PageHeader>
+      eyebrow="Engine Orchestrator"
+      title="Crawler Operations"
+      description="Monitor concurrent scraping workers, view real-time domain strike limits, and inspect crawler activity."
+    />
+  </PageSection>
 
-    <div class="finder-stack">
-      <ScanPanel />
-      <SignatureReview />
-    </div>
-  </main>
+  <PageSection>
+    <PageSection cols={1}>
+      <ScanStatus />
+      <StrikeWatchList />
+    </PageSection>
+    <ScannerControls />
+  </PageSection>
 
-  <script>
-    import '../scripts/scanner.ts';
-  </script>
+  <PageSection>
+    <MetricsBar />
+  </PageSection>
+
+  <PageSection>
+    <WorkerGrid />
+  </PageSection>
+
+  <PageSection>
+    <QueueViewer />
+  </PageSection>
+
+  <PageSection>
+    <LiveLogTerminal maxLines={500} />
+  </PageSection>
 </Layout>
+
+<script>
+  import '../scripts/scanner.ts';
+</script>

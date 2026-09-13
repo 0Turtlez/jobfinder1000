@@ -1,5 +1,12 @@
 PRAGMA foreign_keys = ON;
 
+
+CREATE TABLE IF NOT EXISTS target_sites (
+    url TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'pending',
+    updated_at DATETIME
+);
+
 CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     aquired_time DATETIME,
@@ -58,11 +65,30 @@ CREATE TABLE IF NOT EXISTS links (
     score INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS extraction_tasks (
+    url TEXT PRIMARY KEY,
+    base_url TEXT NOT NULL,
+    link_text TEXT,
+    signature TEXT,
+    category TEXT,
+    priority INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending', -- 'pending', 'in_progress', 'completed', 'failed'
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_extraction_tasks_prio ON extraction_tasks(status, priority DESC);
+
 CREATE TABLE IF NOT EXISTS site_signatures (
     site_url TEXT,
     signature TEXT,
     score INTEGER,
     PRIMARY KEY(site_url, signature)
+);
+
+CREATE TABLE IF NOT EXISTS blocked_domains (
+    domain TEXT PRIMARY KEY,
+    reason TEXT,
+    blocked_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Query-path indexes used by the dashboard and filter API. These are safe to

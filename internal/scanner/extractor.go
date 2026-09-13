@@ -118,6 +118,14 @@ func ExtractAndSaveJobs(db *sql.DB, page playwright.Page, elements []models.Link
 			if onSaved != nil {
 				onSaved(savedCount)
 			}
+
+			if link.Signature != "" && link.Signature != "classless" {
+				if err := database.SaveSiteSignature(db, baseURL, link.Signature, link.Score); err != nil {
+					logger.Log.Error("failed to persiste winning site signature for: %v", err)
+				} else {
+					logger.Log.Info("promoted signature %q for site %s (+50)", link.Signature, baseURL)
+				}
+			}
 		}
 	}
 	return savedCount

@@ -1,4 +1,5 @@
 ---
+import FilterSidebar from '../components/FilterSidebar.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/global.css';
 ---
@@ -14,59 +15,7 @@ import '../styles/global.css';
       <a href="/dashboard" class="filter-dashboard-link"><span class="filter-dashboard-link__dot"></span>Database dashboard <span aria-hidden="true">↗</span></a>
     </header>
 
-    <form id="filterForm" class="search-shell" novalidate>
-      <div class="search-shell__top">
-        <div class="search-input-wrap">
-          <label for="q">Search the job database</label>
-          <div class="search-input-frame">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.25 4.25"></path></svg>
-            <input id="q" name="q" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Role, skill, company, or keyword" />
-            <kbd class="search-shortcut" aria-hidden="true">⌘ K</kbd>
-          </div>
-          <p id="scopeHelp" class="search-help">Searches across the complete record.</p>
-        </div>
-        <div class="search-input-wrap search-input-wrap--location">
-          <label for="location">Where</label>
-          <div class="location-input-frame"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><input id="location" name="location" type="text" list="locationOptions" autocomplete="off" placeholder="Remote, city, or region" /></div>
-          <datalist id="locationOptions"></datalist>
-        </div>
-        <button class="search-submit" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.25 4.25"></path></svg>Search jobs</button>
-      </div>
-      <div class="search-scope" role="group" aria-label="Choose where to search">
-        <span>Search in</span>
-        <button type="button" data-search-scope="title" aria-pressed="false">Title</button>
-        <button type="button" data-search-scope="description" aria-pressed="false">Description</button>
-        <button type="button" data-search-scope="entry" aria-pressed="true">Whole entry</button>
-        <span class="scope-divider" aria-hidden="true"></span><span class="scope-note">Whole entry includes company, location, source, and metadata.</span>
-      </div>
-      <input id="searchScope" name="search_scope" type="hidden" value="entry" /><input id="seniority" name="seniority" type="hidden" /><input id="experienceBand" name="experience_band" type="hidden" /><input id="remoteOnly" name="remote_only" type="hidden" /><input id="hasSalary" name="has_salary" type="hidden" /><input id="acquiredAfter" name="acquired_after" type="hidden" /><input id="hasDescription" name="has_description" type="hidden" />
-    </form>
-
-    <section class="filter-strip" aria-label="Fast filters">
-      <div class="filter-strip__group"><div class="filter-strip__heading"><span class="filter-strip__number">01</span><span>Career stage</span></div><div id="seniorityPills" class="filter-pills" role="group" aria-label="Career stage"><button type="button" data-seniority="entry" aria-pressed="false">Entry</button><button type="button" data-seniority="associate" aria-pressed="false">Associate</button><button type="button" data-seniority="mid" aria-pressed="false">Mid-level</button><button type="button" data-seniority="senior" aria-pressed="false">Senior</button><button type="button" data-seniority="lead" aria-pressed="false">Lead / Staff</button><button type="button" data-seniority="manager" aria-pressed="false">Manager+</button></div></div>
-      <div class="filter-strip__group filter-strip__group--experience"><div class="filter-strip__heading"><span class="filter-strip__number">02</span><span>Experience mentioned</span></div><div class="filter-pills filter-pills--experience" role="group" aria-label="Years of experience mentioned"><button type="button" data-experience="0-2" aria-pressed="false">0–2 yrs</button><button type="button" data-experience="3-5" aria-pressed="false">3–5 yrs</button><button type="button" data-experience="6-8" aria-pressed="false">6–8 yrs</button><button type="button" data-experience="9-plus" aria-pressed="false">9+ yrs</button></div></div>
-    </section>
-
-    <section class="quick-filters" aria-label="One-click filters">
-      <p>Refine</p>
-      <button type="button" data-quick-filter="remote" aria-pressed="false"><span>⌂</span>Remote only</button><button type="button" data-quick-filter="direct" aria-pressed="false"><span>↗</span>Direct apply</button><button type="button" data-quick-filter="salary" aria-pressed="false"><span>$</span>Salary shown</button><button type="button" data-quick-filter="week" aria-pressed="false"><span>◷</span>Added this week</button><button type="button" data-quick-filter="details" aria-pressed="false"><span>≡</span>Details captured</button>
-      <button type="button" data-drawer-target="filter-drawer" data-drawer-show="filter-drawer" aria-controls="filter-drawer" class="quick-filters__more"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M7 12h10m-7 5h4"></path></svg>More filters</button>
-    </section>
-
-    <div class="filter-workspace">
-      <aside id="filter-drawer" class="filter-drawer fixed left-0 top-0 z-50 h-dvh w-[21rem] -translate-x-full overflow-y-auto bg-white p-5 shadow-2xl transition-transform dark:bg-slate-950 lg:static lg:h-auto lg:w-auto lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none" tabindex="-1" aria-labelledby="filter-drawer-label">
-        <div class="advanced-card"><div class="advanced-card__header"><div><p>Database fields</p><h2 id="filter-drawer-label">More filters</h2></div><button type="button" data-drawer-hide="filter-drawer" aria-controls="filter-drawer" class="advanced-card__close lg:hidden"><span class="sr-only">Close filters</span>×</button></div>
-          <div class="advanced-card__content">
-            <label><span>Company</span><select id="company" name="company" form="filterForm"><option value="">All companies</option></select></label><label><span>Source site</span><select id="source" name="source" form="filterForm"><option value="">All sources</option></select></label><label><span>Work arrangement</span><select id="worksite" name="worksite" form="filterForm"><option value="">Any arrangement</option></select></label><label><span>Employment type</span><select id="employmentType" name="employment_type" form="filterForm"><option value="">Any type</option></select></label><label><span>Job field</span><select id="jobField" name="job_field" form="filterForm"><option value="">All fields</option></select></label><label><span>Record source</span><select id="recordType" name="record_type" form="filterForm"><option value="">Any data source</option><option value="next">Next payload</option><option value="google">Google schema</option><option value="both">Both sources</option></select></label>
-            <div class="advanced-card__divider"></div><label><span>Posted since</span><input id="postedAfter" name="posted_after" form="filterForm" type="date" /></label><fieldset><legend>Salary range</legend><div class="salary-grid"><input name="min_salary" form="filterForm" type="number" min="0" step="1000" placeholder="Minimum" /><input name="max_salary" form="filterForm" type="number" min="0" step="1000" placeholder="Maximum" /></div></fieldset><label class="data-checkbox"><input id="hasCompany" name="has_company" form="filterForm" type="checkbox" value="true" /><span>Only entries with a company</span></label><label class="data-checkbox"><input id="hasLocation" name="has_location" form="filterForm" type="checkbox" value="true" /><span>Only entries with a location</span></label><button id="resetFilters" type="button" class="reset-button">Reset all filters</button>
-          </div>
-        </div>
-      </aside>
-      <section class="results-panel" aria-live="polite" aria-busy="true">
-        <div class="results-toolbar"><div><p id="resultCount">Loading records…</p><p id="querySummary">Preparing your search</p></div><div class="results-toolbar__actions"><span id="activeCount" class="active-count" hidden>0 active</span><label class="sort-control"><span>Sort</span><select id="sort" name="sort" form="filterForm"><option value="newest">Newest acquired</option><option value="posted">Newest posted</option><option value="salary_high">Highest salary</option><option value="title">Title A–Z</option></select></label></div></div>
-        <div id="activeFilters" class="active-filters" hidden></div><div id="status" class="results-status">Searching synchronized job records…</div><div id="filterResults" class="result-list"></div><nav id="pagination" class="pagination" aria-label="Results pages" hidden><button id="previousPage" type="button">Previous</button><span id="pageStatus"></span><button id="nextPage" type="button">Next</button></nav>
-      </section>
-    </div>
+    <FilterSidebar></FilterSidebar>
   </main>
 
   <script>

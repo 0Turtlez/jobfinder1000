@@ -26,6 +26,15 @@ var insertNextQuery string
 //go:embed insert_link.sql
 var insertLinkQuery string
 
+//go:embed init_target_site.sql
+var initTargetSiteQuery string
+
+//go:embed update_target_site_status.sql
+var updateTargetSiteStatusQuery string
+
+//go:embed insert_site_signature.sql
+var insertSiteSignatureQuery string
+
 func InitDB(filepath string) (*sql.DB, error) {
 	db, err := sql.Open("sqlite3", filepath)
 	if err != nil {
@@ -60,6 +69,35 @@ func InitDB(filepath string) (*sql.DB, error) {
 
 	return db, nil
 
+}
+
+func InitTargetSites(db *sql.DB, targets []string) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("begin init target sites transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	// Prepare statement for inserting target sites
+	smtmt, err := tx.Prepare(initTargetSiteQuery)
+	if err != nil {
+		return fmt.Errorf("prepare init target sites statement: %w", err)
+	}
+	defer smtmt.Close()
+
+	for _, target := range targets {
+		_, err := smtmt.Exec(target)
+		if err != nil {
+			return fmt.Errorf("exec init target site for %s: %w", target, err)
+		}
+	}
+
+	return tx.Commit()
+}
+
+func UpdateSiteStatus(db *sql.DB, targetURL string, status string) error {
+	_, err := db.Exec(updateTargetSiteStatusQuery, status, targetURL)
+	return err
 }
 
 func SaveLinkRecordBatch(db *sql.DB, scoredLinks map[models.Link]int) error {
@@ -190,4 +228,111 @@ func SaveLinkRecord(db *sql.DB, link models.Link, score int) error {
 	}
 
 	return nil
+}
+
+func SaveSiteSignature(db *sql.DB, baseURL, signature string, score int) error {
+	_, err := db.Exec(insertSiteSignatureQuery, baseURL, signature, score)
+	return err
+}
+
+func RecordBlockedDomain(db *sql.DB, domain string, reason string) error {
+	_, err := db.Exec(`
+		INSERT INTO blocked_domains (domain, reason, blocked_at)
+		VALUES (?, ?, CURRENT_TIMESTAMP)
+		ON CONFLICT(domain) DO UPDATE SET reason = excluded.reason, blocked_at = CURRENT_TIMESTAMP
+	`, domain, reason)
+	return err
+}
+
+func LoadBlockedDomains(db *sql.DB) (map[string]bool, error) {
+	rows, err := db.Query(`SELECT domain FROM blocked_domains`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	blocked := make(map[string]bool)
+	for rows.Next() {
+		var domain string
+		if err := rows.Scan(&domain); err == nil {
+			blocked[domain] = true
+		}
+	}
+	return blocked, rows.Err()
+}
+
+func ResetActiveExtractionStates(db *sql.DB) error {
+	// Move to seperate sql file later
+	_, err := db.Exec(`
+		UPDATE extraction_tasks 
+		SET status = 'pending', updated_at = CURRENT_TIMESTAMP 
+		WHERE status = 'in_progress'
+	`)
+	return err
+}
+
+func SaveExtractionTaskBatch(db *sql.DB, tasks []*models.ExtractTaskData) error {
+	if len(tasks) == 0 {
+		return nil
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	// Move to seperate sql file later
+	stmt, err := tx.Prepare(`
+		INSERT INTO extraction_tasks (url, base_url, link_text, signature, category, priority, status, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, 'pending', CURRENT_TIMESTAMP)
+		ON CONFLICT(url) DO UPDATE SET
+			priority = MAX(extraction_tasks.priority, excluded.priority),
+			updated_at = CURRENT_TIMESTAMP
+		WHERE extraction_tasks.status != 'completed'
+	`)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	for _, t := range tasks {
+		_, err := stmt.Exec(t.URL, t.BaseURL, t.Text, t.Signature, t.Category, t.Priority)
+		if err != nil {
+			return fmt.Errorf("insert extraction task for %s: %w", t.URL, err)
+		}
+	}
+	return tx.Commit()
+}
+
+func LoadPendingExtractionTasks(db *sql.DB) ([]models.ExtractTaskData, error) {
+	rows, err := db.Query(`
+		SELECT url, base_url, link_text, signature, category, priority 
+		FROM extraction_tasks 
+		WHERE status = 'pending' 
+		ORDER BY priority DESC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var tasks []models.ExtractTaskData
+	for rows.Next() {
+		var t models.ExtractTaskData
+		if err := rows.Scan(&t.URL, &t.BaseURL, &t.Text, &t.Signature, &t.Category, &t.Priority); err == nil {
+			return nil, err
+		}
+		tasks = append(tasks, t)
+	}
+	return tasks, rows.Err()
+}
+
+func UpdateExtractionTaskStatus(db *sql.DB, url string, status string) error {
+	_, err := db.Exec(`
+		UPDATE extraction_tasks 
+		SET status = ?, updated_at = CURRENT_TIMESTAMP 
+		WHERE url = ?
+	`, status, url)
+	return err
 }

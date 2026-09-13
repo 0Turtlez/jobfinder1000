@@ -1,0 +1,96 @@
+---
+interface Props {
+  maxLines?: number;
+}
+
+const { maxLines = 500 } = Astro.props;
+---
+
+<section
+  class="panel flex h-95 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-0 shadow-lg"
+  aria-labelledby="terminalTitle"
+>
+  <!-- Terminal Header & Stream Bar -->
+  <div
+    class="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/90 px-4 py-2 select-none"
+  >
+    <div class="flex items-center gap-2">
+      <span class="inline-block h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+      <span class="inline-block h-2.5 w-2.5 rounded-full bg-amber-500/80"
+      ></span>
+      <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500/80"
+      ></span>
+      <h3
+        id="terminalTitle"
+        class="ml-2 font-mono text-xs font-medium text-zinc-400"
+      >
+        crawler_stream.log
+      </h3>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Log Severity Filter -->
+      <select
+        id="terminalFilter"
+        class="cursor-pointer rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-300 outline-none focus:border-blue-500"
+        aria-label="Filter logs by level"
+      >
+        <option value="all">ALL LEVELS</option>
+        <option value="info">INFO</option>
+        <option value="warn">WARN</option>
+        <option value="error">ERROR</option>
+      </select>
+
+      <!-- Auto-scroll Latch Toggle -->
+      <button
+        id="terminalAutoScroll"
+        type="button"
+        class="rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-400 transition hover:bg-zinc-700"
+        data-enabled="true"
+      >
+        Auto-Scroll: ON
+      </button>
+
+      <!-- Copy Buffer -->
+      <button
+        id="terminalCopy"
+        type="button"
+        class="rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-300 transition hover:bg-zinc-700"
+      >
+        Copy
+      </button>
+
+      <!-- Clear Stream -->
+      <button
+        id="terminalClear"
+        type="button"
+        class="rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-400 transition hover:bg-rose-950/50 hover:text-rose-400"
+      >
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Terminal Stream Viewport -->
+  <div
+    id="terminalLogs"
+    data-max-lines={maxLines}
+    class="flex-1 scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent space-y-1.5 overflow-y-auto p-4 font-mono text-xs leading-relaxed select-text"
+  >
+    <div
+      class="terminal-entry flex items-start gap-2 text-zinc-500"
+      data-level="system"
+    >
+      <span class="text-zinc-600 select-none">[INIT]</span>
+      <span class="font-bold text-zinc-500 uppercase select-none">[SYSTEM]</span
+      >
+      <span
+        >Scanner terminal stream ready. Waiting for backend event stream...</span
+      >
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/live-log-terminal.ts';
+</script>

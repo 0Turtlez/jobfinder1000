@@ -1,0 +1,35 @@
+---
+import MetricCard from './MetricCard.astro';
+---
+
+<div class="grid grid-cols-2 gap-3">
+  <MetricCard
+    label="Checked Targets"
+    valueId="sitesStat"
+    description="Total sites evaluated"
+    dotColor="bg-blue-500"
+  />
+
+  <MetricCard
+    label="Links Checked"
+    valueId="linksStat"
+    description="Discovered URLs"
+    dotColor="bg-indigo-500"
+  />
+
+  <MetricCard
+    label="Candidate Jobs"
+    valueId="possibleStat"
+    description="Schema matches"
+    dotColor="bg-amber-500"
+    valueColor="text-amber-600 dark:text-amber-400"
+  />
+
+  <MetricCard
+    label="Saved to DB"
+    valueId="savedStat"
+    description="Committed records"
+    dotColor="bg-emerald-500"
+    valueColor="text-emerald-600 dark:text-emerald-400"
+  />
+</div>
