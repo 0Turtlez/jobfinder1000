@@ -44,7 +44,7 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 		}
 		seenURLs[targetURL] = struct{}{}
 
-		err = browser.GotoURLDomLoaded(page, targetURL, *playwright.WaitUntilStateDomcontentloaded)
+		err = browser.Navigate(page, targetURL)
 		if err != nil {
 			log.Printf("failed to navigate to: %s", targetURL)
 			continue
@@ -107,4 +107,5 @@ func SearchFilteredElements(db *sql.DB, page playwright.Page, elements []models.
 			}
 		}
 	}
+	return savedCount
 }
