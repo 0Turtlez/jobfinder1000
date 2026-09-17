@@ -24,4 +24,3 @@ Live Log
 - [ ] Moving stored in the link pool to the workers to drill deeper
 - [ ] Improve the filtering of the stored data and add more filtering options
 - [ ] Seperate Page Scaning from database page
-- [ ] 
