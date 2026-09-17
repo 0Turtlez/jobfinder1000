@@ -1,16 +1,37 @@
-# Ignore Astro build outputs
+# --- Build Artifacts & Binaries ---
 dist/
 .astro/
+bin/
+jobfinder
+*.exe
 
-# Ignore Node.js dependencies
+# --- Dependencies ---
 node_modules/
 
-# Ignore environment variables
+# --- Environment & Credentials ---
 .env
+.env.*
+!.env.example
 
-# Ignore Go modules and specific files
-/go.mod
-/go.sum
-/jobData.json
-/jobs.db
-/elements.txt
+# --- SQLite Database Files ---
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# --- Logs & Runtime Output Data ---
+*.log
+site_scans.csv
+jobData.json
+elements.txt
+
+# Keep sites.csv tracked if it's your input seed list.
+# Uncomment the line below only if sites.csv is also dynamically generated:
+# sites.csv
+
+# --- System & Editor Metadata ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
